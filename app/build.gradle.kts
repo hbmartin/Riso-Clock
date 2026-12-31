@@ -1,3 +1,4 @@
+import com.android.compose.screenshot.tasks.PreviewScreenshotValidationTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -53,6 +54,9 @@ android {
         compose = true
     }
 }
+
+// Intel and Apple processors round the edges of curves differently: up to 30 faint pixels of a phone's 1.7 million.
+tasks.withType<PreviewScreenshotValidationTask>().configureEach { testEngineInput.threshold = 0.00003f }
 
 kotlin {
     compilerOptions {
