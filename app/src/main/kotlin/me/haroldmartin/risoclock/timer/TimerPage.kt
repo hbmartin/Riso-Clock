@@ -48,6 +48,7 @@ import me.haroldmartin.risoclock.look.TickRing
 import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.look.digitStyle
 import me.haroldmartin.risoclock.look.isLowWindow
+import me.haroldmartin.risoclock.look.isShortWindow
 import me.haroldmartin.risoclock.look.lengthOf
 import me.haroldmartin.risoclock.look.mainDisc
 import me.haroldmartin.risoclock.look.time
@@ -93,7 +94,7 @@ internal fun TimerPage(
 ) {
     val isKeypad = state.timers.isEmpty() || state.isAdding
     val addTimer = @Composable { AddTimer(actions) }
-    Page(topBar = topBar, paging = page.paging, bottomBar = addTimer.takeUnless { isKeypad }) {
+    Page(topBar = topBar, paging = page.paging, bottomBar = addTimer.takeUnless { isKeypad || isShortWindow() }) {
         if (isKeypad) {
             var entry by rememberSaveable { mutableStateOf("") }
             Keypad(

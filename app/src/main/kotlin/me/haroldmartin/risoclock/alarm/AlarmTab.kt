@@ -15,7 +15,9 @@ import me.haroldmartin.risoclock.AppState
 import me.haroldmartin.risoclock.Navigator
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.Route
+import me.haroldmartin.risoclock.look.AddIcon
 import me.haroldmartin.risoclock.look.TabBar
+import me.haroldmartin.risoclock.look.isShortWindow
 import me.haroldmartin.risoclock.page
 import me.haroldmartin.risoclock.schedule.Alarm
 import me.haroldmartin.risoclock.schedule.CityClock
@@ -101,7 +103,9 @@ internal fun AlarmTab(state: AppState, actions: AppActions, desk: AlarmDesk, nav
             actions = list,
             editor = DraftActions(actions = actions, desk = desk, navigator = navigator),
             topBar = {
-                TabBar(tab = Tab.Alarm, navigator = navigator)
+                TabBar(tab = Tab.Alarm, navigator = navigator) {
+                    if (isShortWindow()) AddIcon(text = stringResource(R.string.add_alarm), onClick = list::add)
+                }
             },
         )
     }

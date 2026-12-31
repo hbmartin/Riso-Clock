@@ -12,8 +12,10 @@ import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.risoclock.AppActions
 import me.haroldmartin.risoclock.Navigator
 import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.look.AddIcon
 import me.haroldmartin.risoclock.look.PageContext
 import me.haroldmartin.risoclock.look.TabBar
+import me.haroldmartin.risoclock.look.isShortWindow
 import me.haroldmartin.risoclock.look.rememberBeat
 import me.haroldmartin.risoclock.schedule.Schedule
 import me.haroldmartin.risoclock.schedule.quickLengths
@@ -59,6 +61,8 @@ internal fun TimerTab(
             TabBar(tab = Tab.Timer, navigator = navigator) {
                 if (isKeypadOver) {
                     RisoButton(onClick = { isAdding = false }) { Text(stringResource(R.string.cancel)) }
+                } else if (timers.isNotEmpty() && isShortWindow()) {
+                    AddIcon(text = stringResource(R.string.add_timer), onClick = { isAdding = true })
                 }
             }
         },

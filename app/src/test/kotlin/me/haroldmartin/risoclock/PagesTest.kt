@@ -21,6 +21,7 @@ import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Schedule
 import me.haroldmartin.risoclock.schedule.at
 import me.haroldmartin.risoclock.schedule.withAlarm
+import me.haroldmartin.risoclock.schedule.withNewTimer
 import me.haroldmartin.risoclock.schedule.withSkipped
 import me.haroldmartin.risoclock.settings.Settings
 import me.haroldmartin.risoclock.settings.SettingsState
@@ -158,5 +159,19 @@ class PagesTest {
         ui.onNodeWithText("Alarm").assertDoesNotExist()
         ui.onNodeWithContentDescription("06:00, Tuesday, March 10").performClick()
         ui.onNodeWithText("Alarm").assertIsDisplayed()
+    }
+
+    // Half of a split screen: the list needs the height that the disc for adding takes elsewhere.
+    @Test
+    @Config(qualifiers = "w360dp-h360dp")
+    fun aShortWindowStillShowsWhatIsThere() {
+        actions.change { now -> withAlarm(Alarm(minuteOfDay = at(6, 45)), now).withNewTimer(length = 300_000, now = now) }
+        open(Tab.Alarm)
+        ui.onNodeWithText("06:45").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Add alarm").assertIsDisplayed()
+        tap("Timer")
+        ui.onNodeWithText("Add label").assertIsDisplayed()
+        tapIcon("Add timer")
+        ui.onNodeWithText("Cancel").assertIsDisplayed()
     }
 }

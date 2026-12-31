@@ -26,3 +26,9 @@ internal fun TabBar(tab: Tab, navigator: Navigator, actions: @Composable RowScop
         },
     )
 }
+
+/** Adds something from the top bar, where a short window has no room for a disc. */
+@Composable
+internal fun AddIcon(text: String, onClick: () -> Unit) {
+    RisoIconButton(onClick = onClick, contentDescription = text) { RisoGlyph(RisoGlyphKind.Plus) }
+}

@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.min
 
 private val tablet = 600.dp
 private val phoneHeight = 800.dp
+private val shortHeight = 480.dp
 
 /** Whether the window is a tablet's, both ways round. Text and marks grow with it. */
 @Composable
@@ -20,3 +21,8 @@ internal fun isTabletSized(): Boolean = LocalWindowInfo.current.containerDpSize.
 @Composable
 @ReadOnlyComposable
 internal fun isLowWindow(): Boolean = LocalWindowInfo.current.containerDpSize.height < phoneHeight
+
+/** Whether the window is a slice of a split screen, where a disc would take the room of the list above it. */
+@Composable
+@ReadOnlyComposable
+internal fun isShortWindow(): Boolean = LocalWindowInfo.current.containerDpSize.height < shortHeight
