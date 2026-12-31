@@ -11,6 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / 'build/reports'
 APKS = ROOT / 'app/build/outputs/apk'
+# Everything an alarm needs and nothing else. There is no Internet permission.
+PERMISSIONS = {'android.permission.' + name for name in (
+    'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SYSTEM_EXEMPTED', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED',
+    'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'USE_FULL_SCREEN_INTENT',
+    'VIBRATE', 'WAKE_LOCK')}
 
 
 def require(condition, message):
@@ -95,6 +100,14 @@ def inspect(apk, expected):
     return badging, xml
 
 
+def check_permissions(app, badging):
+    permissions = set(re.findall(r"uses-permission[^:]*: name='([^']+)'", badging))
+    # AndroidX adds this one for receivers that are registered in code and not exported.
+    expected = PERMISSIONS | {app + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
+    require(not permissions - expected, f'Unexpected permissions: {sorted(permissions - expected)}')
+    require(not expected - permissions, f'Missing permissions: {sorted(expected - permissions)}')
+
+
 def inspect_release(apk, graph):
     app, namespace, version, code = coordinates()
     badging, xml = inspect(apk, app)
@@ -112,9 +125,7 @@ def inspect_release(apk, graph):
             else:
                 require(f'="{namespace}.MainActivity"' in component, 'Unexpected exported component')
     require(len(exported) == len(allowed), 'Unexpected exported component')
-    permissions = set(re.findall(r"uses-permission[^:]*: name='([^']+)'", badging))
-    unexpected = permissions - {app + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
-    require(not unexpected, f'Unexpected permissions: {unexpected}')
+    check_permissions(app, badging)
     require('FAILED' not in graph and 'releaseRuntimeClasspath' in graph, 'Unresolved release dependencies')
     for denied in ('com.google.android.gms:', 'com.google.firebase:', 'com.google.mlkit:', 'ui-test-manifest',
                    'androidx.compose.ui:ui-tooling:', 'org.robolectric:'):
