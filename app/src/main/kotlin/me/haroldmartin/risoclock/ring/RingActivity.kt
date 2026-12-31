@@ -42,6 +42,8 @@ private val sideKeys = volumeKeys + setOf(
 
 /** What fills the screen while something rings, over the lock screen too. */
 internal class RingActivity : ComponentActivity() {
+    private val themes by lazy { clock.settings.settings.catch { emit(Settings()) }.map { it.theme } }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
@@ -52,10 +54,7 @@ internal class RingActivity : ComponentActivity() {
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { clock.engine.catchUp() } }
         setContent {
             val schedule by produceState<Schedule?>(null) { clock.engine.schedule.collect { value = it } }
-            val theme by clock.settings.settings
-                .catch { emit(Settings()) }
-                .map { it.theme }
-                .collectAsStateWithLifecycle(ThemeChoice.Paper)
+            val theme by themes.collectAsStateWithLifecycle(ThemeChoice.Paper)
             ClockTheme(theme) {
                 val known = schedule ?: return@ClockTheme
                 val snoozedUntil = known.rings.mapNotNull { it.snoozedUntil?.wall }.minOrNull()
@@ -81,11 +80,14 @@ internal class RingActivity : ComponentActivity() {
     }
 
     // Both the press and the release belong to the alarm, so that neither changes the volume or turns a page.
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val isSideKey = event.keyCode in sideKeys
-        if (isSideKey && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) pressSideButton(event.keyCode)
-        return isSideKey || super.dispatchKeyEvent(event)
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val isSideKey = keyCode in sideKeys
+        if (isSideKey && event?.repeatCount == 0) pressSideButton(keyCode)
+        return isSideKey || super.onKeyDown(keyCode, event)
     }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean =
+        keyCode in sideKeys || super.onKeyUp(keyCode, event)
 
     private fun pressSideButton(keyCode: Int) {
         lifecycleScope.launch {

@@ -146,10 +146,10 @@ private fun TimerCard(
     ) {
         if (isLow) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(RisoTheme.spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TimerRing(timer = timer, now = now, text = text, modifier = Modifier.size(156.dp))
+                TimerRing(timer = timer, now = now, text = text, isLow = true, modifier = Modifier.size(144.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small)) {
                     CardHeader(timer = timer, actions = actions)
                     CardButtons(timer = timer, actions = actions)
@@ -166,6 +166,7 @@ private fun TimerCard(
                     timer = timer,
                     now = now,
                     text = text,
+                    isLow = false,
                     modifier = Modifier.widthIn(max = 260.dp).aspectRatio(1f),
                 )
                 CardButtons(timer = timer, actions = actions)
@@ -175,16 +176,22 @@ private fun TimerCard(
 }
 
 @Composable
-private fun TimerRing(timer: Timer, now: Moment, text: TimeText, modifier: Modifier = Modifier) {
+private fun TimerRing(timer: Timer, now: Moment, text: TimeText, isLow: Boolean, modifier: Modifier = Modifier) {
+    val largest = if (isLow) 36.sp else 56.sp
     TickRing(inked = timer.ticks(now), modifier = modifier) {
         Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             FittedText(
                 text = timer.face(now),
-                style = digitStyle(56.sp).copy(textAlign = TextAlign.Center),
-                largest = 56.sp,
+                style = digitStyle(largest).copy(textAlign = TextAlign.Center),
+                largest = largest,
             )
             timer.note(text = text, now = now)?.let { note ->
-                FittedText(text = note, style = RisoTheme.typography.supporting, largest = 14.sp)
+                FittedText(
+                    text = note,
+                    style = RisoTheme.typography.supporting,
+                    largest = 14.sp,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
             }
         }
     }

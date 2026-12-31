@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Ring at an exact time. Android 13 and later give the second one to alarm clocks without asking. -->
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
@@ -24,7 +25,8 @@
         android:label="@string/app_name"
         android:localeConfig="@xml/locales"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:theme="@style/AppTheme"
+        tools:targetApi="33">
         <activity
             android:name=".MainActivity"
             android:exported="true"

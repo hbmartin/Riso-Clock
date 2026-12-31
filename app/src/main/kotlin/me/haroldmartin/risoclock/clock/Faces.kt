@@ -19,6 +19,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ import me.haroldmartin.risoclock.look.weekday
 import me.haroldmartin.risoclock.settings.FaceChoice
 import java.time.ZonedDateTime
 import java.time.temporal.WeekFields
+import java.util.Locale
 
 /** One of the four clocks. It fills the width it gets and follows [now]. */
 @Composable
@@ -175,9 +177,15 @@ private fun WordsFace(now: ZonedDateTime, text: TimeText, isLarge: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.large),
     ) {
+        // Chinese has no italics, and slanting its characters only makes them harder to read.
+        val isSlanted = text.locale.language != Locale.CHINESE.language
         FittedText(
             text = now.toLocalTime().inWords(text.locale),
-            style = RisoTheme.typography.heading.copy(fontStyle = FontStyle.Italic, textAlign = TextAlign.Center),
+            style = RisoTheme.typography.heading.copy(
+                fontStyle = if (isSlanted) FontStyle.Italic else FontStyle.Normal,
+                textAlign = TextAlign.Center,
+                lineBreak = LineBreak.Heading,
+            ),
             largest = if (isLarge) 132.sp else 64.sp,
             modifier = Modifier.weight(weight = 1f, fill = false).widthIn(max = 820.dp),
             lines = 4,

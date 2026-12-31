@@ -6,6 +6,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.Looper
+import android.view.KeyEvent
 import androidx.core.content.getSystemService
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -196,6 +197,16 @@ class RingingTest {
         val intent = Intent(app, RingReceiver::class.java).setAction(RingAction.StopAlarms.name)
         RingReceiver().onReceive(app, intent)
         settle { latest.rings.isEmpty() }
+    }
+
+    @Test
+    fun aSideButtonSnoozes() {
+        ringAlarm()
+        val page = Robolectric.buildActivity(RingActivity::class.java).setup().get()
+        val isPressTaken = page.onKeyDown(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_UP))
+        val isReleaseTaken = page.onKeyUp(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_VOLUME_UP))
+        assertTrue(isPressTaken && isReleaseTaken)
+        settle { latest.rings.any { it.state is RingState.Snoozed } }
     }
 
     // Files are read and written on other threads, so the main thread keeps working until they are done.

@@ -61,9 +61,9 @@ internal fun AppTabs(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier 
             modifier = Modifier
                 .widthIn(max = RisoTheme.layout.singlePaneMaxWidth)
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 6.dp)
+                .padding(horizontal = 4.dp, vertical = 6.dp)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Tab.entries.forEach { tab ->
                 AppTab(
@@ -94,7 +94,7 @@ private fun AppTab(tab: Tab, isSelected: Boolean, onSelect: () -> Unit, modifier
             )
             .then(outline)
             .heightIn(min = 58.dp)
-            .padding(horizontal = 5.dp, vertical = 6.dp),
+            .padding(horizontal = 3.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(space = 2.dp, alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -1,5 +1,6 @@
 package me.haroldmartin.risoclock.ring
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -91,6 +92,8 @@ internal class RingService : LifecycleService() {
         }
     }
 
+    // Before Android 14 the library leaves out this type, which those versions don't know.
+    @SuppressLint("InlinedApi")
     private fun enterForeground(notification: Notification) {
         try {
             val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
@@ -125,9 +128,8 @@ private fun Context.newWakeLock(): PowerManager.WakeLock? =
 /** Takes away the notification that stood in for the service. The service removes its own. */
 internal fun Context.clearRinging() = NotificationManagerCompat.from(this).cancel(NOTIFICATION)
 
-private fun Context.notifyRinging(notification: Notification) {
-    if (areNoticesAllowed) NotificationManagerCompat.from(this).notify(NOTIFICATION, notification)
-}
+private fun Context.notifyRinging(notification: Notification) =
+    notifyIfAllowed(tag = null, id = NOTIFICATION, notification = notification)
 
 /** The notification that opens the ringing page over the lock screen, or offers its buttons above another app. */
 internal fun Context.ringNotification(ringing: RingingNow): Notification {

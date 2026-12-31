@@ -1,6 +1,7 @@
 package me.haroldmartin.risoclock.ring
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -58,6 +59,15 @@ internal fun Context.createChannels() {
 internal val Context.areNoticesAllowed: Boolean
     get() = NotificationManagerCompat.from(this).areNotificationsEnabled()
 
+// The name of the permission is part of the app, and before Android 13 the library looks at the app's switch instead.
+@SuppressLint("InlinedApi")
+internal fun Context.notifyIfAllowed(tag: String?, id: Int, notification: Notification) {
+    val permission = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+    if (permission == PackageManager.PERMISSION_GRANTED) {
+        NotificationManagerCompat.from(this).notify(tag, id, notification)
+    }
+}
+
 /** Says that the user came from the notification about a missed alarm, which is then gone. */
 internal const val READ_MISSED = "me.haroldmartin.risoclock.READ_MISSED"
 
@@ -85,11 +95,8 @@ internal class Notices(private val context: Context) {
     }
 
     private fun post(notice: Notice) {
-        val permission = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-        if (permission == PackageManager.PERMISSION_GRANTED || context.areNoticesAllowed) {
-            context.createChannels()
-            manager.notify(notice.tag, notice.key, context.build(notice))
-        }
+        context.createChannels()
+        context.notifyIfAllowed(tag = notice.tag, id = notice.key, notification = context.build(notice))
     }
 }
 

@@ -50,6 +50,13 @@ private annotation class Sizes
 @Preview(name = "Large", widthDp = 360, heightDp = 700, locale = "ar", fontScale = 2f)
 private annotation class LargeText
 
+@Preview(name = "German", widthDp = 360, heightDp = 700, locale = "de")
+@Preview(name = "Spanish", widthDp = 360, heightDp = 700, locale = "es")
+@Preview(name = "French", widthDp = 360, heightDp = 700, locale = "fr")
+@Preview(name = "Russian", widthDp = 360, heightDp = 700, locale = "ru")
+@Preview(name = "Chinese", widthDp = 360, heightDp = 700, locale = "zh-rCN")
+private annotation class Languages
+
 private object NoNavigator : Navigator {
     override fun open(route: Route) = Unit
 
@@ -95,6 +102,7 @@ private fun ClockDial() = Tabbed(tab = Tab.Clock, theme = ThemeChoice.Ink, band 
 private fun ClockPlate() = Tabbed(tab = Tab.Clock, band = BandChoice.Ruler, face = FaceChoice.Plate)
 
 @PreviewTest
+@Languages
 @Sizes
 @LargeText
 @Composable
@@ -120,6 +128,7 @@ private fun World() = Tabbed(Tab.World)
 private fun WorldInk() = Tabbed(tab = Tab.World, theme = ThemeChoice.Ink, band = BandChoice.Daylight)
 
 @PreviewTest
+@Languages
 @Sizes
 @LargeText
 @Preview(name = "Landscape", widthDp = 1322, heightDp = 992, locale = "en")
@@ -140,6 +149,7 @@ private fun EditAlarm() = Framed(Tab.Alarm) { state ->
 }
 
 @PreviewTest
+@Languages
 @Sizes
 @LargeText
 @Composable
@@ -154,6 +164,7 @@ private fun Ringing() = ClockTheme(ThemeChoice.Paper) {
 }
 
 @PreviewTest
+@Languages
 @Sizes
 @Composable
 private fun Permissions() = Framed(tab = null) { state ->
@@ -161,6 +172,7 @@ private fun Permissions() = Framed(tab = null) { state ->
 }
 
 @PreviewTest
+@Languages
 @Sizes
 @LargeText
 @Preview(name = "Landscape", widthDp = 1322, heightDp = 992, locale = "en")
