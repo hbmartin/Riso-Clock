@@ -10,9 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import me.haroldmartin.riso.RisoGlyph
-import me.haroldmartin.riso.RisoGlyphKind
-import me.haroldmartin.riso.RisoIconButton
 import me.haroldmartin.risoclock.AppActions
 import me.haroldmartin.risoclock.AppState
 import me.haroldmartin.risoclock.Navigator
@@ -104,11 +101,7 @@ internal fun AlarmTab(state: AppState, actions: AppActions, desk: AlarmDesk, nav
             actions = list,
             editor = DraftActions(actions = actions, desk = desk, navigator = navigator),
             topBar = {
-                TabBar(tab = Tab.Alarm, navigator = navigator) {
-                    RisoIconButton(onClick = list::add, contentDescription = stringResource(R.string.add_alarm)) {
-                        RisoGlyph(RisoGlyphKind.Plus)
-                    }
-                }
+                TabBar(tab = Tab.Alarm, navigator = navigator)
             },
         )
     }

@@ -202,6 +202,8 @@ private fun TimerPreview(isAdding: Boolean) = Framed(Tab.Timer) { state ->
 }
 
 private object NoTimerActions : TimerActions {
+    override fun add() = Unit
+
     override fun start(id: Int) = Unit
 
     override fun pause(id: Int) = Unit

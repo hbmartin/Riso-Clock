@@ -84,9 +84,9 @@ class PagesTest {
     @Test
     fun aNewAlarmStartsAtSevenAndCountsOnlyOnceSaved() {
         open(Tab.Alarm)
-        tapIcon("Add alarm")
+        tap("Add alarm")
         assertTrue(schedule.alarms.isEmpty())
-        ui.onNodeWithText("Mon").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Monday").performScrollTo().performClick()
         tap("Save")
         assertEquals(listOf(at(7)), schedule.alarms.map(Alarm::minuteOfDay))
         assertEquals(listOf(setOf(DayOfWeek.MONDAY)), schedule.alarms.map(Alarm::weekdays))
@@ -137,7 +137,7 @@ class PagesTest {
     fun theKeypadTypesALength() {
         open(Tab.Timer)
         listOf("1", "3", "0").forEach(::tap)
-        tap("Start")
+        tapIcon("Start")
         assertEquals(listOf(90_000L), schedule.timers.map { it.length })
     }
 

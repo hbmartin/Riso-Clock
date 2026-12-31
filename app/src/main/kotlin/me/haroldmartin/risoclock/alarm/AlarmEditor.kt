@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,9 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoButtonEmphasis
 import me.haroldmartin.riso.RisoDatePicker
@@ -28,20 +29,19 @@ import me.haroldmartin.riso.RisoPickerAction
 import me.haroldmartin.riso.RisoPickerDialog
 import me.haroldmartin.riso.RisoSelectField
 import me.haroldmartin.riso.RisoStepper
-import me.haroldmartin.riso.RisoSwitchRow
 import me.haroldmartin.riso.RisoTextField
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.RisoTimePicker
-import me.haroldmartin.riso.RisoToggleButton
 import me.haroldmartin.riso.RisoValueRow
 import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.look.DayDisc
 import me.haroldmartin.risoclock.look.PageContext
+import me.haroldmartin.risoclock.look.PillSwitchRow
 import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.schedule.Alarm
 import me.haroldmartin.risoclock.schedule.time
 import me.haroldmartin.risoclock.schedule.withUpcomingDate
 import java.time.LocalDate
-import java.time.format.TextStyle
 
 private const val MINUTES_PER_HOUR = 60
 internal val fadeChoices = listOf(0, 15, 30, 60, 120, 300)
@@ -128,19 +128,17 @@ private fun EditorHeader(isNew: Boolean, actions: EditorActions) {
 private fun Weekdays(draft: Alarm, text: TimeText, onChange: (Alarm) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small)) {
         Text(stringResource(R.string.repeat), style = RisoTheme.typography.label)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
-            verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
-        ) {
+        Row(Modifier.widthIn(max = 420.dp)) {
             weekOf(text.locale).forEach { day ->
-                val fullName = day.getDisplayName(TextStyle.FULL_STANDALONE, text.locale)
-                RisoToggleButton(
-                    checked = day in draft.weekdays,
-                    onCheckedChange = { isOn ->
+                DayDisc(
+                    day = day,
+                    locale = text.locale,
+                    isOn = day in draft.weekdays,
+                    onChange = { isOn ->
                         onChange(draft.copy(weekdays = if (isOn) draft.weekdays + day else draft.weekdays - day))
                     },
-                    modifier = Modifier.semantics { contentDescription = fullName },
-                ) { Text(day.short(text.locale)) }
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
@@ -192,9 +190,9 @@ private fun SoundChoices(draft: Alarm, actions: EditorActions) {
         label = stringResource(R.string.fade_in),
         optionLabel = { seconds -> fadeText(seconds) },
     )
-    RisoSwitchRow(
-        checked = draft.isVibrating,
-        onCheckedChange = { isVibrating -> actions.change(draft.copy(isVibrating = isVibrating)) },
+    PillSwitchRow(
+        isOn = draft.isVibrating,
+        onChange = { isVibrating -> actions.change(draft.copy(isVibrating = isVibrating)) },
     ) { Text(stringResource(R.string.vibrate)) }
     SnoozeStepper(minutes = draft.snoozeMinutes) { minutes -> actions.change(draft.copy(snoozeMinutes = minutes)) }
 }

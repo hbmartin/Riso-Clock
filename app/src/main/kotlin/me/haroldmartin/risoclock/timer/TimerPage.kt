@@ -39,6 +39,7 @@ import me.haroldmartin.riso.RisoPickerDialog
 import me.haroldmartin.riso.RisoTextField
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.look.DiscButton
 import me.haroldmartin.risoclock.look.FittedText
 import me.haroldmartin.risoclock.look.LineIcon
 import me.haroldmartin.risoclock.look.Page
@@ -48,6 +49,7 @@ import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.look.digitStyle
 import me.haroldmartin.risoclock.look.isLowWindow
 import me.haroldmartin.risoclock.look.lengthOf
+import me.haroldmartin.risoclock.look.mainDisc
 import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Timer
@@ -62,6 +64,8 @@ internal data class TimersState(
 )
 
 internal interface TimerActions {
+    fun add()
+
     fun start(id: Int)
 
     fun pause(id: Int)
@@ -87,8 +91,10 @@ internal fun TimerPage(
     onStart: (Long) -> Unit,
     topBar: @Composable () -> Unit,
 ) {
-    Page(topBar = topBar, paging = page.paging) {
-        if (state.timers.isEmpty() || state.isAdding) {
+    val isKeypad = state.timers.isEmpty() || state.isAdding
+    val addTimer = @Composable { AddTimer(actions) }
+    Page(topBar = topBar, paging = page.paging, bottomBar = addTimer.takeUnless { isKeypad }) {
+        if (isKeypad) {
             var entry by rememberSaveable { mutableStateOf("") }
             Keypad(
                 entry = entry,
@@ -126,6 +132,18 @@ private fun Cards(timers: List<Timer>, now: Moment, text: TimeText, actions: Tim
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AddTimer(actions: TimerActions) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        DiscButton(
+            icon = R.drawable.ic_plus,
+            text = stringResource(R.string.add_timer),
+            onClick = actions::add,
+            disc = mainDisc(),
+        )
     }
 }
 

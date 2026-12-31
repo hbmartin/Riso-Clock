@@ -34,7 +34,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = if (providers.gradleProperty("isolatedDeviceTest").isPresent) ".sandbox" else ".debug"
+            applicationIdSuffix = if (providers.gradleProperty("isolatedDeviceTest").isPresent) ".sandbox" else ".looka"
         }
         release {
             isMinifyEnabled = true
