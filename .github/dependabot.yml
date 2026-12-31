@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      detekt:
+        patterns:
+          - "*detekt*"
+      compose:
+        patterns:
+          - "androidx.compose*"
+          - "org.jetbrains.kotlin*"
+          - "me.haroldmartin:riso-compose"
+          - "com.android.compose.screenshot*"
+          - "com.android.tools.screenshot*"
+      android:
+        patterns:
+          - "androidx.*"
+          - "com.android.*"
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

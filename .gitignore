@@ -1,0 +1,34 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+# Ignore module outputs while allowing these names in source packages.
+**/build/
+!**/src/**/build/
+**/output/
+!**/src/**/output/
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+*.log
+reviews_triage/
+
+# Local Kotlin sessions and signing material
+.kotlin/
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Local project initialization recovery and Python caches
+/.riso-init/
+/.riso-stage-*/
+__pycache__/
