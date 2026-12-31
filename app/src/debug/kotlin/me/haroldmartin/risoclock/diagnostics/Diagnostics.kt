@@ -37,21 +37,35 @@ import me.haroldmartin.riso.RisoRadioGroup
 import me.haroldmartin.riso.RisoScaffold
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.risoVerticalScroll
+import me.haroldmartin.risoclock.AppActions
+import me.haroldmartin.risoclock.AppState
+import me.haroldmartin.risoclock.page
 import me.haroldmartin.risoclock.settings.SettingsScreen
 import me.haroldmartin.risoclock.settings.SettingsState
 import me.haroldmartin.risoclock.settings.Status
-import me.haroldmartin.risoclock.settings.edited
 
 private enum class Fixture { Empty, Long, RTL, ReadFailure, WriteFailure }
 
 @Composable
-internal fun Diagnostics(paging: RisoPaging, content: @Composable (@Composable () -> Unit) -> Unit) {
+internal fun Diagnostics(
+    state: AppState,
+    actions: AppActions,
+    content: @Composable (@Composable () -> Unit) -> Unit,
+) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
+    val paging = state.page.paging
     if (isOpen) {
         BackHandler { isOpen = false }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val dimensions = "${maxWidth.value.toInt()} × ${maxHeight.value.toInt()} dp"
-            RisoScaffold(paging = paging, primaryPane = { Inspector(dimensions, paging) { isOpen = false } })
+            RisoScaffold(
+                paging = paging,
+                primaryPane = {
+                    Inspector(dimensions = dimensions, paging = paging, close = { isOpen = false }) {
+                        RingSoon(state = state, actions = actions)
+                    }
+                },
+            )
         }
     } else {
         content { RisoButton(onClick = { isOpen = true }) { Text("Diagnostics") } }
@@ -59,7 +73,7 @@ internal fun Diagnostics(paging: RisoPaging, content: @Composable (@Composable (
 }
 
 @Composable
-private fun Inspector(dimensions: String, paging: RisoPaging, close: () -> Unit) {
+private fun Inspector(dimensions: String, paging: RisoPaging, close: () -> Unit, tools: @Composable () -> Unit) {
     var fixture by rememberSaveable { mutableStateOf(Fixture.Empty) }
     var reset by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.medium)) {
@@ -69,6 +83,7 @@ private fun Inspector(dimensions: String, paging: RisoPaging, close: () -> Unit)
         val input = LocalInputModeManager.current.inputMode
         val scale = LocalDensity.current.fontScale
         Text("$dimensions · Single pane · $palette\nFont scale $scale · $input")
+        tools()
         RisoButton(onClick = {
             fixture = Fixture.Empty
             reset++
@@ -100,9 +115,10 @@ private fun FailureExample(fixture: Fixture, close: () -> Unit) {
     // Retry switches this isolated preview to the ready state.
     SettingsScreen(
         state = preview,
-        onUpdate = { edit -> preview = SettingsState(preview.settings.edited(edit), Status.Ready) },
+        homeName = "Paris",
+        onUpdate = { edit -> preview = SettingsState(preview.settings.edit(), Status.Ready) },
         onRetry = { preview = preview.copy(status = Status.Ready) },
-        onBack = close,
+        onOpen = { close() },
     )
 }
 

@@ -63,6 +63,8 @@ kotlin {
 dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.compose)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.lifecycle.service)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.datastore.preferences)

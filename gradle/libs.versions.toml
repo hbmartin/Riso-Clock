@@ -23,6 +23,7 @@ androidx-test-runner = { module = "androidx.test:runner", version = "1.7.0" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
 screenshot-validation = { module = "com.android.tools.screenshot:screenshot-validation-api", version = "0.0.1-alpha18" }
 androidx-lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-datastore = { module = "androidx.datastore:datastore", version.ref = "datastore" }

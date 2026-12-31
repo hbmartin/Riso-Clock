@@ -7,10 +7,12 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -28,8 +30,8 @@ class RestartTest {
 
     private fun openSettings() {
         check(InstrumentationRegistry.getInstrumentation().targetContext.packageName.endsWith(".sandbox"))
-        ui.waitUntil(10_000) { ui.onAllNodes(hasText("Settings")).fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("Settings").performScrollTo().performClick()
+        ui.waitUntil(10_000) { ui.onAllNodes(hasContentDescription("Settings")).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithContentDescription("Settings").performClick()
     }
 
     @Test
@@ -56,6 +58,6 @@ class RestartTest {
             check(image.compress(Bitmap.CompressFormat.PNG, 100, output))
         }
         ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
-        ui.onNodeWithText("Settings").assertHasClickAction()
+        ui.onNodeWithContentDescription("Settings").assertHasClickAction()
     }
 }
