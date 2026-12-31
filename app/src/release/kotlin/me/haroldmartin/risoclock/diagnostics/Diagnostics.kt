@@ -1,4 +1,4 @@
-package me.haroldmartin.einkapp.diagnostics
+package me.haroldmartin.risoclock.diagnostics
 
 import androidx.compose.runtime.Composable
 import me.haroldmartin.riso.RisoPaging

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false" formatted="false">Riso Template</string>
+    <string name="app_name" translatable="false" formatted="false">"Riso Clock"</string>
     <string name="welcome">Your app is ready.</string>
     <string name="settings">Settings</string>
     <string name="theme">Theme</string>

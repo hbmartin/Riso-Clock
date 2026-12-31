@@ -5,15 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
-import me.haroldmartin.einkapp.Home
-import me.haroldmartin.einkapp.R
-import me.haroldmartin.einkapp.settings.SettingsScreen
-import me.haroldmartin.einkapp.settings.SettingsState
-import me.haroldmartin.einkapp.settings.Status
 import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoScaffold
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.RisoThemeDefaults
+import me.haroldmartin.risoclock.Home
+import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.settings.SettingsScreen
+import me.haroldmartin.risoclock.settings.SettingsState
+import me.haroldmartin.risoclock.settings.Status
 
 // A constant title keeps reviewed references valid when the application is renamed.
 @PreviewTest

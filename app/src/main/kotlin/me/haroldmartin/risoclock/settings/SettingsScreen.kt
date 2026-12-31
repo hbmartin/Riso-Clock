@@ -1,15 +1,15 @@
-package me.haroldmartin.einkapp.settings
+package me.haroldmartin.risoclock.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import me.haroldmartin.einkapp.R
 import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoRadioGroup
 import me.haroldmartin.riso.RisoSwitchRow
 import me.haroldmartin.riso.RisoTheme
+import me.haroldmartin.risoclock.R
 
 @Composable
 internal fun SettingsScreen(

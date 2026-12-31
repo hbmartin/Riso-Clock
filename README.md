@@ -1,20 +1,6 @@
-# Riso Template
+# Riso Clock
 
-Create a standalone offline Android app with [Riso Compose](https://github.com/hbmartin/Riso-Compose). Use **Use this template**, clone your new repository and run these commands from its root.
-
-```sh
-./scripts/init-project.sh --name "Field Notes" --package me.example.fieldnotes --dry-run
-./scripts/init-project.sh --name "Field Notes" --package me.example.fieldnotes
-```
-
-Choose a unique package based on a domain you control. Use at least two segments. The first accepts lowercase ASCII letters only. Each later segment starts with a lowercase letter and may also contain digits. Only the empty starter ships. Older commands can include `--sample empty`.
-
-The preview reports paths and app IDs without writing. The initializer preserves compatible edits and refuses conflicts. A repeated request with the same identity does nothing. Setup leaves Git history, remotes, signing and publication under your control.
-
-If initialization stops with a `.riso-init` directory, run `./scripts/init-project.sh --rollback` before trying again. Rollback checks all changed files and required backups first. If the interruption happened before any planned changes, cleanup preserves subsequent edits. If rollback reports a conflict, preserve your edits and the recovery directory before resolving it. Once the initializer renames the journal into an ignored `.riso-stage-*` directory, the operation is complete.
-
-**Template maintainers** should review changes to files managed by initialization, run `python3 -B scripts/record-template.py` and inspect the inventory diff. Run `scripts/test-template.sh --build` to build and test both generated projects in temporary directories. Never initialize the source checkout itself.
-<!-- end template -->
+Android application `me.haroldmartin.risoclock`.
 
 ## Run locally
 

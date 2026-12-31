@@ -1,4 +1,4 @@
-package me.haroldmartin.einkapp.settings
+package me.haroldmartin.risoclock.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

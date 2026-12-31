@@ -1,4 +1,4 @@
-package me.haroldmartin.einkapp
+package me.haroldmartin.risoclock
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -13,17 +13,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import me.haroldmartin.einkapp.diagnostics.Diagnostics
-import me.haroldmartin.einkapp.settings.SettingsEdit
-import me.haroldmartin.einkapp.settings.SettingsScreen
-import me.haroldmartin.einkapp.settings.SettingsState
-import me.haroldmartin.einkapp.settings.Status
-import me.haroldmartin.einkapp.settings.ThemeChoice
 import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoPaging
 import me.haroldmartin.riso.RisoScaffold
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.RisoThemeDefaults
+import me.haroldmartin.risoclock.diagnostics.Diagnostics
+import me.haroldmartin.risoclock.settings.SettingsEdit
+import me.haroldmartin.risoclock.settings.SettingsScreen
+import me.haroldmartin.risoclock.settings.SettingsState
+import me.haroldmartin.risoclock.settings.Status
+import me.haroldmartin.risoclock.settings.ThemeChoice
 
 @Composable
 @ReadOnlyComposable

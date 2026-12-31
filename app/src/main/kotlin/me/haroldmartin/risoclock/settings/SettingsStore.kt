@@ -1,4 +1,4 @@
-package me.haroldmartin.einkapp.settings
+package me.haroldmartin.risoclock.settings
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey

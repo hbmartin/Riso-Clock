@@ -1,4 +1,4 @@
-package me.haroldmartin.einkapp
+package me.haroldmartin.risoclock
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

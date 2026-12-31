@@ -1,4 +1,4 @@
-package me.haroldmartin.einkapp
+package me.haroldmartin.risoclock
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,8 +12,8 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import me.haroldmartin.einkapp.settings.DeviceSettings
-import me.haroldmartin.einkapp.settings.SettingsModel
+import me.haroldmartin.risoclock.settings.DeviceSettings
+import me.haroldmartin.risoclock.settings.SettingsModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

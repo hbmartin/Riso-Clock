@@ -11,7 +11,7 @@ android {
     experimentalProperties["android.experimental.enableScreenshotTest"] = true
     lint.warningsAsErrors = true
     testOptions.unitTests.isIncludeAndroidResources = true
-    namespace = "me.haroldmartin.einkapp"
+    namespace = "me.haroldmartin.risoclock"
     // Compose 1.13.1's AARs require compileSdk 37.1 or later.
     compileSdk {
         version = release(37) {
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "me.haroldmartin.einkapp"
+        applicationId = "me.haroldmartin.risoclock"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

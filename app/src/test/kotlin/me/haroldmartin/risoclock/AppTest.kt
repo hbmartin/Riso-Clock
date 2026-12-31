@@ -1,4 +1,4 @@
-package me.haroldmartin.einkapp
+package me.haroldmartin.risoclock
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,22 +17,22 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import java.io.IOException
-import kotlinx.coroutines.CompletableDeferred
-import me.haroldmartin.einkapp.settings.Settings
-import me.haroldmartin.einkapp.settings.SettingsModel
-import me.haroldmartin.einkapp.settings.SettingsStore
-import me.haroldmartin.einkapp.settings.ThemeChoice
+import me.haroldmartin.risoclock.settings.Settings
+import me.haroldmartin.risoclock.settings.SettingsModel
+import me.haroldmartin.risoclock.settings.SettingsStore
+import me.haroldmartin.risoclock.settings.ThemeChoice
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 
 @RunWith(AndroidJUnit4::class)
 class AppTest {
