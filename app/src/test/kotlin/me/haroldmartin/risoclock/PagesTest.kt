@@ -27,11 +27,13 @@ import me.haroldmartin.risoclock.schedule.StoreProblem
 import me.haroldmartin.risoclock.schedule.at
 import me.haroldmartin.risoclock.schedule.withAlarm
 import me.haroldmartin.risoclock.schedule.withSkipped
+import me.haroldmartin.risoclock.schedule.withSwitched
 import me.haroldmartin.risoclock.settings.Settings
 import me.haroldmartin.risoclock.settings.SettingsState
 import me.haroldmartin.risoclock.settings.Status
 import me.haroldmartin.risoclock.settings.Tab
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -228,5 +230,30 @@ class PagesTest {
         ui.onNodeWithContentDescription("December 1, 2026", substring = true).assertIsEnabled().performClick()
         tap("Save")
         assertEquals(today, schedule.alarms.single().date)
+    }
+
+    @Test
+    fun aTimeThatHasAlreadyPassedPreviewsTheSameDateThatSaveUses() {
+        clockwork.setClock("2026-03-10T08:00")
+        actions.change { now -> withAlarm(Alarm(minuteOfDay = at(9)), now) }
+        open(Tab.Alarm)
+        tap("09:00")
+        tap("07")
+        ui.onNodeWithText("Tomorrow").performScrollTo().assertIsDisplayed()
+        tap("Save")
+        assertEquals(LocalDate.of(2026, 3, 11).toEpochDay(), schedule.alarms.single().date)
+        ui.onNodeWithText("Tomorrow").assertIsDisplayed()
+    }
+
+    @Test
+    fun aDisabledAlarmKeepsItsPastDateWhenTheScheduleIsUnchanged() {
+        actions.change { now -> withAlarm(Alarm(minuteOfDay = at(7)), now).withSwitched(1, false, now) }
+        clockwork.setClock("2026-03-10T08:00")
+        open(Tab.Alarm)
+        tap("07:00")
+        ui.onNodeWithText("Today").performScrollTo().assertIsDisplayed()
+        tap("Save")
+        assertEquals(LocalDate.of(2026, 3, 10).toEpochDay(), schedule.alarms.single().date)
+        assertFalse(schedule.alarms.single().isEnabled)
     }
 }

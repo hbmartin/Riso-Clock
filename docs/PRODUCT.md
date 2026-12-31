@@ -13,7 +13,8 @@ Riso Clock is an offline clock for any Android device with an e-ink screen. It h
 
 - An alarm has a time, weekdays or a date, a label, a sound, vibration, a snooze length and a fade-in. It can follow the clock of another city. A one-time alarm always holds a real date. If you pick none, it takes the next time that hour comes round.
 - Skip next sits a repeating alarm out once. Use its scheduled day even if a clock change pushes the ring past midnight. Dates and relative day labels follow the alarm’s city.
-- On a wide screen the list and the editor share the page. On a small one the editor has its own page. Nothing changes until you press Save. Changing the time, date, weekdays or time zone switches the alarm on and cancels its snooze. A skipped date stays skipped if the new schedule still includes it. Other edits preserve the current state, including snoozes.
+- On a wide screen the list and the editor share the page. On a small one the editor has its own page. The editor shows the date a one-time alarm will use when saved. Nothing changes until you press Save.
+- Changing the time, date, weekdays or time zone switches the alarm on and cancels its snooze. A skipped date stays skipped if the new schedule still includes it. Other edits preserve the current state, including snoozes.
 - Tap a ringing alarm to snooze it. Hold Stop for about a second to end it. Side buttons snooze, stop or change the volume, as set in Settings.
 - Alarms and timers share a ringing limit of 1 to 60 minutes, initially 10. Each alert has its own deadline. After a restart, wait for a usable clock, then ring only for the time remaining. After the deadline, report a missed alarm or unanswered timer. Opening or dismissing a missed alarm clears just that occurrence.
 - Stop ends all alarms and timers ringing when you begin the action. Snooze applies only to the alarms in that group and uses their shortest snooze length. Anything that starts ringing during the action stays active.
@@ -40,7 +41,8 @@ Riso Clock is an offline clock for any Android device with an e-ink screen. It h
 - Type a length or tap a recent one. The most recent choice comes first. Default lengths fill any space left. Several timers can run at once.
 - Above one minute the digits and ring change together at whole minutes. At 60 seconds the ring refills. Each tick now represents one second. Paused timers show the exact time left.
 - A timer that nobody answers stops at the shared ringing limit and says so.
-- The stopwatch shows whole seconds while it runs and hundredths when it stops. It counts through restarts, keeps laps and shares them as text. Correcting the clock should never shorten a completed lap.
+- The stopwatch shows whole seconds while it runs and hundredths when it stops. It keeps laps and shares them as text.
+- After a restart the stopwatch estimates downtime once from the device clock, then resumes counting elapsed time. If the clock shows a plausible but incorrect time at startup, the estimate can be wrong. Later clock changes leave the running total and recorded laps alone.
 
 ## When storage fails
 

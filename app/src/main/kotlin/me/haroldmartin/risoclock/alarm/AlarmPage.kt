@@ -86,7 +86,8 @@ internal fun AlarmPage(
                     key(state.draft.id) {
                         AlarmEditor(
                             draft = state.draft,
-                            cityName = state.draft.city?.let { state.cityName(it) },
+                            saved = state.schedule.alarms.find { it.id == state.draft.id },
+                            cityName = state.draft.city?.let(state::cityName),
                             page = page,
                             actions = editor,
                         )

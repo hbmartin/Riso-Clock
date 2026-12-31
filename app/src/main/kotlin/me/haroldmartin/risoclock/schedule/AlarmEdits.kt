@@ -14,7 +14,7 @@ internal fun Schedule.withAlarm(alarm: Alarm, now: Moment): Schedule {
     return armed(alarm.copy(skipped = skip), now)
 }
 
-private fun Alarm.sameScheduleAs(other: Alarm): Boolean =
+internal fun Alarm.sameScheduleAs(other: Alarm): Boolean =
     minuteOfDay == other.minuteOfDay && date == other.date &&
         weekdays == other.weekdays && city?.zone == other.city?.zone
 
