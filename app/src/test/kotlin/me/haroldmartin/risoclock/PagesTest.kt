@@ -86,7 +86,7 @@ class PagesTest {
         open(Tab.Alarm)
         tapIcon("Add alarm")
         assertTrue(schedule.alarms.isEmpty())
-        ui.onNodeWithText("Mon").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Monday").performScrollTo().performClick()
         tap("Save")
         assertEquals(listOf(at(7)), schedule.alarms.map(Alarm::minuteOfDay))
         assertEquals(listOf(setOf(DayOfWeek.MONDAY)), schedule.alarms.map(Alarm::weekdays))

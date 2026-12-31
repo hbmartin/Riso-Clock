@@ -40,13 +40,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.haroldmartin.riso.RisoTheme
+import me.haroldmartin.riso.RisoTickRing
 import me.haroldmartin.riso.risoClickable
 import me.haroldmartin.riso.risoFocusRing
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.FittedText
 import me.haroldmartin.risoclock.look.LineIcon
-import me.haroldmartin.risoclock.look.TICKS
-import me.haroldmartin.risoclock.look.TickRing
 import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.look.day
 import me.haroldmartin.risoclock.look.digitStyle
@@ -56,6 +55,7 @@ import me.haroldmartin.risoclock.look.isTabletSized
 import me.haroldmartin.risoclock.look.overline
 import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.RingingNow
+import me.haroldmartin.risoclock.timer.TICKS
 import java.time.ZonedDateTime
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -189,8 +189,8 @@ private fun HoldToStop(size: Dp, onStop: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
     ) {
-        TickRing(
-            inked = TICKS * steps / HOLD_STEPS,
+        RisoTickRing(
+            filled = TICKS * steps / HOLD_STEPS,
             modifier = Modifier
                 .size(size)
                 .risoFocusRing(outline = CircleShape)

@@ -1,10 +1,12 @@
 package me.haroldmartin.risoclock.timer
 
-import me.haroldmartin.risoclock.look.TICKS
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Timer
 import me.haroldmartin.risoclock.schedule.TimerState
 import me.haroldmartin.risoclock.schedule.left
+
+/** The ticks of a ring: as many as an hour has minutes and a minute has seconds. */
+internal const val TICKS = 60
 
 private const val SECOND = 1000L
 private const val MINUTE = 60 * SECOND

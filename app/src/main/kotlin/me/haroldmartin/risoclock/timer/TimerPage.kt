@@ -38,12 +38,12 @@ import me.haroldmartin.riso.RisoPickerAction
 import me.haroldmartin.riso.RisoPickerDialog
 import me.haroldmartin.riso.RisoTextField
 import me.haroldmartin.riso.RisoTheme
+import me.haroldmartin.riso.RisoTickRing
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.FittedText
 import me.haroldmartin.risoclock.look.LineIcon
 import me.haroldmartin.risoclock.look.Page
 import me.haroldmartin.risoclock.look.PageContext
-import me.haroldmartin.risoclock.look.TickRing
 import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.look.digitStyle
 import me.haroldmartin.risoclock.look.isLowWindow
@@ -178,8 +178,8 @@ private fun TimerCard(
 @Composable
 private fun TimerRing(timer: Timer, now: Moment, text: TimeText, isLow: Boolean, modifier: Modifier = Modifier) {
     val largest = if (isLow) 36.sp else 56.sp
-    TickRing(inked = timer.ticks(now), modifier = modifier) {
-        Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    RisoTickRing(filled = timer.ticks(now), modifier = modifier) {
+        Column(Modifier.padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             FittedText(
                 text = timer.face(now),
                 style = digitStyle(largest).copy(textAlign = TextAlign.Center),
