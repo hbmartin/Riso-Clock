@@ -9,17 +9,6 @@ import kotlinx.coroutines.launch
 
 internal enum class Status { Loading, Ready, Saving, ReadError, RetryingRead, WriteError, RetryingWrite }
 
-internal sealed interface SettingsEdit {
-    data class Theme(val choice: ThemeChoice) : SettingsEdit
-
-    data class HardwarePaging(val isEnabled: Boolean) : SettingsEdit
-}
-
-internal fun Settings.edited(edit: SettingsEdit) = when (edit) {
-    is SettingsEdit.Theme -> copy(theme = edit.choice)
-    is SettingsEdit.HardwarePaging -> copy(isHardwarePagingEnabled = edit.isEnabled)
-}
-
 internal data class SettingsState(
     val settings: Settings = Settings(),
     val status: Status = Status.Loading,
@@ -45,12 +34,12 @@ internal class SettingsModel(private val store: SettingsStore) : ViewModel() {
         }
     }
 
-    fun update(edit: SettingsEdit) {
+    fun update(edit: Settings.() -> Settings) {
         val state = current.value
         when (state.status) {
-            Status.Ready -> save(state.settings.edited(edit))
-            Status.WriteError -> save(requested.value.edited(edit))
-            Status.Saving, Status.RetryingWrite -> requested.value = requested.value.edited(edit)
+            Status.Ready -> save(state.settings.edit())
+            Status.WriteError -> save(requested.value.edit())
+            Status.Saving, Status.RetryingWrite -> requested.value = requested.value.edit()
             Status.Loading, Status.ReadError, Status.RetryingRead -> Unit
         }
     }

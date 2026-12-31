@@ -1,41 +1,32 @@
 package me.haroldmartin.risoclock.settings
 
 import android.content.Context
-import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStoreFile
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-
-internal enum class ThemeChoice { System, Paper, Ink }
-
-internal data class Settings(
-    val theme: ThemeChoice = ThemeChoice.System,
-    val isHardwarePagingEnabled: Boolean = true,
-)
+import kotlinx.coroutines.flow.map
 
 internal interface SettingsStore {
     suspend fun read(): Settings
     suspend fun save(settings: Settings)
 }
 
-private val Context.preferences by preferencesDataStore("settings")
-private val themeKey = stringPreferencesKey("theme")
-private val pagingKey = booleanPreferencesKey("hardware_paging")
-
-internal class DeviceSettings(private val context: Context) : SettingsStore {
-    override suspend fun read(): Settings {
-        val values = context.preferences.data.first()
-        return Settings(
-            theme = ThemeChoice.entries.find { it.name == values[themeKey] } ?: ThemeChoice.System,
-            isHardwarePagingEnabled = values[pagingKey] ?: true,
-        )
+/** The settings, in storage that can be read before the first unlock, because a ringing alarm needs them. */
+internal class DeviceSettings(context: Context) : SettingsStore {
+    // DataStore's own delegate would go back to the storage that stays locked.
+    private val preferences: DataStore<Preferences> = context.createDeviceProtectedStorageContext().let { storage ->
+        PreferenceDataStoreFactory.create { storage.preferencesDataStoreFile("settings") }
     }
 
+    val settings: Flow<Settings> = preferences.data.map(Preferences::toSettings)
+
+    override suspend fun read(): Settings = settings.first()
+
     override suspend fun save(settings: Settings) {
-        context.preferences.edit { values ->
-            values[themeKey] = settings.theme.name
-            values[pagingKey] = settings.isHardwarePagingEnabled
-        }
+        preferences.edit { values -> values.put(settings) }
     }
 }
