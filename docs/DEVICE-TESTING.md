@@ -17,7 +17,7 @@ Some e-readers automatically freeze newly installed apps. If the test cannot res
 The device helper builds with `-PisolatedDeviceTest`, which replaces `.debug` with `.sandbox` for this invocation. Release always uses the base ID. The helper checks APK identities and the AndroidJUnitRunner target, then refuses either pre-existing sandbox package. It installs only `.sandbox` and `.sandbox.test`. Run one device test at a time per checkout. Use the helper for this test because invoking individual cases out of order skips the setup.
 
 1. Start with System and hardware paging enabled. Save Ink and switch paging off. Observe the saved selections, recreate the activity and check the route and settings.
-2. End the first instrumentation process, force-stop the sandbox and start a separate instrumentation invocation. Verify both preferences, capture the app's Settings surface and use Back to reach Home.
+2. End the first instrumentation process, force-stop the sandbox and start a separate instrumentation invocation. Verify both preferences, capture the app's Settings surface and use Back to reach the tab that was open.
 3. Require a complete pass for each named test. Save device information, test results and the synthetic screenshot in `build/reports/device/`. The serial is for local selection only. Review any new fixture data before sharing reports.
 4. Remove the test APK and sandbox installed by this run. Preserve ordinary debug and release installations.
 
@@ -25,9 +25,23 @@ After an explicit package rejection, a user restriction or a refusal for insuffi
 
 An install recorded as `pending` may have completed before ADB lost contact. The runner only uninstalls packages it confirmed installing. A pending entry alone cannot establish ownership. If ownership is clear, remove that run's package with `adb -s SERIAL uninstall PACKAGE`, test APK first. Remove the local recovery file once those packages are absent. If ownership is unclear, keep the packages and use a fresh emulator. Do not clear an existing app to unblock the test.
 
+## Alarms and timers
+
+No automated test can show that a device wakes up. Check these on a real BOOX Note Air4 C and on an API 37 emulator before a release. Settings → Diagnostics in a debug build can ring a timer in ten seconds and an alarm in the next minute.
+
+- An alarm rings with the screen off, after an hour without use, and after a restart without unlocking.
+- It rings with each permission refused in turn, and the Alarm page warns about it.
+- Two timers a few minutes apart ring on time after a long sleep.
+- The sound plays with the background audio rules of Android 17 on: `adb shell cmd audio set-enable-hardening true`. The fade-in starts quietly and leaves the device's alarm volume alone.
+- A tap snoozes. A short touch on Stop does nothing and a hold of about a second stops it. The ring fills in four steps without ghosting.
+- The page and volume buttons do what Settings says, with the screen on and over the lock screen.
+- An unanswered alarm stops after the time set and leaves a notification. A tap on that opens the app once and the notification stays away.
+- The device's own app freezing does not stop alarms. If it does, note which setting helps, because the Permissions page gives advice about it.
+- Change the clock and the time zone by hand while an alarm is set, an alarm is snoozed and a timer runs.
+
 ## Manual acceptance
 
-Run on an API 29 phone, an API 37 phone and a wide window. Include a real BOOX Note Air4 C before a template release. Use an offline device with synthetic data. Record the build, OS, window size, density, font scale, navigation mode, e-ink refresh mode and observed behavior. A screenshot cannot establish refresh quality or ghosting.
+Run on an API 29 phone, an API 37 phone and a wide window. Include a real BOOX Note Air4 C before a release. Use an offline device with synthetic data. Record the build, OS, window size, density, font scale, navigation mode, e-ink refresh mode and observed behavior. A screenshot cannot establish refresh quality or ghosting.
 
 - Cold-start with both system palettes. Inspect the splash, background, bar contrast and any flash when a stored override differs. Confirm static content stops redrawing. Check small launcher icons on both backgrounds.
 - Use Settings, Back, rotation, split screen, gesture and three-button navigation. At 200% text size, wrap labels, reach the last action and check the page buttons where space permits. Repeat in RTL. If the feature uses a keyboard, check access to actions while the IME is visible.

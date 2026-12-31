@@ -1,4 +1,4 @@
-# Developing your app
+# Developing Riso Clock
 
 Open the repository root in Android Studio. Choose JDK 21 for Gradle in the IDE and point `JAVA_HOME` and your shell `PATH` to the same JDK. Use the checked-in Gradle wrapper. No sibling checkout or local Maven publication is needed.
 
@@ -14,20 +14,41 @@ sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"
 
 The minimum device API is 29. The target is 37. The compiler needs the 37.1 platform. A local `sdk.dir` in `local.properties` also works. The helpers use Bash and Python 3.10+ with the standard library. On a machine with an unavailable Gradle cache, set `GRADLE_USER_HOME` to a writable directory before building. The first build needs the network for Gradle, Maven artifacts and Robolectric's Android runtime. Runtime functionality is offline.
 
-## Add the first feature
+## Find your way
 
-1. Open `Home.kt` below `app/src/main/kotlin`. Keep the `Home(title: String)` signature while replacing its body. For example, replace the welcome text with a count of locally stored notes. Remove unused imports and strings. For stateful features, expose immutable screen state and pass actions to the feature from its owner.
-2. Use `RisoTheme` typography, colors and spacing. `App.kt` places Home and the Settings button in a single `RisoScaffold`. The scaffold owns insets, scrolling, snap behavior and page buttons. Avoid adding another full-height scroll or window padding to Home. For custom scrolling, give the pane bounded space, disable the scaffold's pane scrolling and pass the active `RisoPaging` configuration to `risoVerticalScroll`. For a long list, use `RisoPagedColumn` instead. It needs a bounded height too, so pass `scrollPanes = false` to the scaffold. A single pane stops growing at 720 dp. To fill a wide window, pass `RisoTheme` a `layout` with a larger `singlePaneMaxWidth`.
-3. Update the Home preview and review its screenshot. Keep the Settings route accessible and add a host test for your new behavior. Use the [device checklist](DEVICE-TESTING.md) to check large text and small windows.
-4. Edit `app/src/main/res/drawable/press.xml` to replace the black foreground vector. The adaptive icon at `res/mipmap-anydpi/ic_launcher.xml` uses the same silhouette for its monochrome mask. Check a small icon on light, dark and themed launchers, including circular crops. Review `res/values/strings.xml`, application ID, license and privacy policy before distribution.
+[PRODUCT.md](PRODUCT.md) says what the app does. The code is below `app/src/main/kotlin/me/haroldmartin/risoclock`.
 
-### Where behavior lives
+| Package | What it holds |
+| --- | --- |
+| (root) | `App` shows the pages, the tab bar and the way back. `MainActivity` collects state and passes it down. `ClockApp` owns the two files the app keeps. |
+| `look` | The theme, icons, tab bar, bands, tick ring, dial and the clocks that make a page change. |
+| `clock`, `world` | The faces, the time in words, cities, daylight and the day strips. |
+| `schedule` | Alarms, timers and the stopwatch as plain Kotlin without Android. |
+| `ring` | Wake-ups, sound, notifications, the ringing page and permissions. |
+| `alarm`, `timer`, `stopwatch`, `settings` | The pages of these tabs. |
 
-- `MainActivity` enables edge-to-edge drawing, collects lifecycle-aware state and sets the window surface and bar contrast. The OS launch window follows the system theme. An explicit Paper or Ink override takes effect when local preferences load, so the launch window may briefly differ on a cold start.
-- `App` restores the Settings route and handles Back. Theme defaults to System. Paper and Ink force the light and dark Riso palettes. The initial loading surface is blank.
-- `SettingsStore` reads and atomically saves theme and hardware paging together in app-private Preferences DataStore. Rows keep keyboard focus during saves. `SettingsModel` displays the last confirmed values and combines new edits into the next write. Repeated taps while the switch still shows On all request Off. After a write failure, Retry or a new edit saves the latest requested combination. A read failure exposes defaults with editing disabled until Retry succeeds. The error message and Retry stay in place during either retry. Keep stored key names and enum values stable or provide a migration.
-- `src/debug` provides Diagnostics. `src/release` supplies a no-op entry. Put synthetic data and debugging controls in the debug source set. Avoid polling, continuous animations, timer-driven redraws and transient-only errors.
-- The manifest disables backup. The rules in `res/xml/backup_rules.xml` exclude all nine storage domains from cloud backup and device transfer, including the files directory that holds DataStore preferences. The starter needs no Internet permission, account, Play Services or vendor SDK. Review the data policy, tests and release checks together when adding a capability.
+### How an alarm rings
+
+1. `Schedule` is everything that must survive a restart. Every change goes through `Engine`, one at a time. It brings the schedule up to date, makes the change and saves it.
+2. `Schedule.wanted` works out from the saved state alone what the device should do: when to wake up, what rings and which notifications show. `AndroidDevice` does that. Doing it twice changes nothing, so the app does it again whenever it starts, the device restarts, or the clock or time zone changes.
+3. Alarms wake the device through `setAlarmClock`. Timers and the end of a ring use `setExactAndAllowWhileIdle`. `RingReceiver` then catches up, and `RingService` sounds for as long as the schedule says that something rings. The service decides nothing itself.
+4. Both files are in storage that can be read before the first unlock, so an alarm rings after a restart in the night. A damaged schedule is kept beside the new one, and the Alarm page says so.
+
+Do not decide anything in a receiver, the service or a page that `Schedule` could decide. Add a test to `AlarmTest` or `TimerTest` first. `Clockwork` there moves time, restarts the device and travels between time zones.
+
+### Rules for pages
+
+- Use `RisoTheme` and the parts in `look`. `Page` and `PagedList` place content in one `RisoScaffold`, which owns insets, scrolling, snap behavior and page buttons. Avoid a second full-height scroll or window padding.
+- Nothing polls and nothing animates. `rememberNow` wakes on the minute. `rememberBeat` wakes when something on the page would look different.
+- `SettingsStore` saves the settings together. `SettingsModel` displays the last confirmed values and combines new edits into the next write. After a write failure, Retry or a new edit saves the latest requested combination. A read failure exposes defaults with editing disabled until Retry succeeds. Keep stored names stable or provide a migration, for the settings and for `Schedule`.
+- `src/debug` provides Diagnostics. `src/release` supplies a no-op entry. Put synthetic data and debugging controls in the debug source set.
+- The manifest disables backup. The rules in `res/xml/backup_rules.xml` exclude all storage from cloud backup and device transfer. The app has no Internet permission, account, Play Services or vendor SDK. `scripts/android.py` lists the exact permissions a release may ask for. Change the list only together with the manifest and the reason.
+
+### Data and pictures
+
+- City names are in `res/values*/cities.xml`, their positions and time zones in `res/raw/cities.csv` and `zones.csv`. `CitiesTest` checks them against each other.
+- Translations are in `res/values-*/strings.xml`. The time in words is Kotlin code in `clock`, one file for each language.
+- The fonts are unmodified files, because the license of Source Serif reserves its name. Work by others is listed in `res/raw/notice.txt`, which the About page shows.
 
 ## Run checks
 
@@ -51,9 +72,9 @@ semgrep scan --error --config config/semgrep/android.yml --config config/semgrep
   .github/actions .github/workflows scripts/device.py
 ```
 
-Previews in `app/src/screenshotTest/kotlin/preview/Screens.kt` fix the title, size, palette, locale and font scale. The title stays constant through initialization. Compare Paper Home, Ink Settings and double-size RTL Settings. To accept an intentional change, run `./gradlew :app:updateDebugScreenshotTest`, inspect the images in `app/src/screenshotTestDebug/reference/` and commit them with the UI change. A screenshot plugin path encoding bug can cause `NoSuchFileException` in checkouts with non-ASCII characters in the absolute path. Use an ASCII checkout path for these tasks. Spaces in the path and Unicode in the app label work.
+Previews in `app/src/screenshotTest/kotlin/preview/Screens.kt` draw each page from fixed sample data at a fixed time: on a phone, on a ten-inch reader, with double-size text in a right-to-left layout, and some of them in each language. To accept an intentional change, run `./gradlew :app:updateDebugScreenshotTest`, inspect the images in `app/src/screenshotTestDebug/reference/` and commit them with the UI change. A screenshot plugin path encoding bug can cause `NoSuchFileException` in checkouts with non-ASCII characters in the absolute path. Use an ASCII checkout path for these tasks. Spaces in the path and Unicode in the app label work.
 
-## Maintain a generated project
+## Maintain the project
 
 Git ignores `build/` and `output/` across modules and keeps those names available in source packages. If a module itself is named `output` or `build`, add an exception for its exact directory at the end of the root `.gitignore`. For example, `!/features/output/` tracks that module while its generated `build/` and `output/` folders stay ignored.
 
