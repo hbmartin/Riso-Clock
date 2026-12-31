@@ -1,0 +1,196 @@
+<resources>
+    <!-- Tabs -->
+    <string name="alarm">Wecker</string>
+    <string name="clock">Uhr</string>
+    <string name="world">Welt</string>
+    <string name="timer">Timer</string>
+    <string name="stopwatch">Stoppuhr</string>
+
+    <!-- Buttons used on several pages -->
+    <string name="add_cities">Städte hinzufügen</string>
+    <string name="allow">Erlauben</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="change">Ändern</string>
+    <string name="done">Fertig</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="now">Jetzt</string>
+    <string name="off">Aus</string>
+    <string name="ok">OK</string>
+    <string name="retry">Wiederholen</string>
+    <string name="save">Speichern</string>
+    <string name="settings">Einstellungen</string>
+    <string name="snooze">Schlummern</string>
+    <string name="start">Start</string>
+    <string name="stop">Stopp</string>
+
+    <!-- Lengths of time, with units as short as the language allows -->
+    <string name="length_hours">%d Std.</string>
+    <string name="length_minutes">%d Min.</string>
+    <string name="length_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="length_seconds">%d Sek.</string>
+    <string name="hours_short">h</string>
+    <string name="minutes_short">m</string>
+    <string name="seconds_short">s</string>
+
+    <!-- Days -->
+    <string name="today">Heute</string>
+    <string name="tomorrow">Morgen</string>
+    <string name="yesterday">Gestern</string>
+
+    <!-- Clock -->
+    <string name="faces">Zifferblatt</string>
+    <string name="face_digits">Große Ziffern</string>
+    <string name="face_dial">Zeiger</string>
+    <string name="face_plate">Datumstafel</string>
+    <string name="face_words">In Worten</string>
+    <string name="full_screen">Vollbild</string>
+    <string name="leave_full_screen">Vollbild verlassen</string>
+    <string name="week_number">Woche %d</string>
+    <string name="day_number">Tag %d</string>
+    <plurals name="days_left">
+        <item quantity="one">noch %d Tag</item>
+        <item quantity="other">noch %d Tage</item>
+    </plurals>
+
+    <!-- World -->
+    <string name="here">Hier</string>
+    <string name="home">Zuhause</string>
+    <string name="choose_here">Deine Stadt</string>
+    <string name="same_time">Gleiche Zeit</string>
+    <string name="no_cities">Noch keine Städte</string>
+    <string name="no_cities_hint">Füge deine Reiseziele hinzu und sieh ihren Tag neben deinem.</string>
+    <string name="search_cities">Städte suchen</string>
+    <string name="no_city_found">Keine Stadt gefunden</string>
+    <string name="move_up">%s nach oben</string>
+    <string name="move_down">%s nach unten</string>
+    <string name="remove">%s entfernen</string>
+    <!-- The first value is a length such as "1 h", the second a day such as "Sun 29 Mar". -->
+    <string name="clocks_forward">Uhren gehen %1$s vor: %2$s</string>
+    <string name="clocks_back">Uhren gehen %1$s zurück: %2$s</string>
+    <!-- Both values are times. -->
+    <string name="sun_times">Sonnenaufgang %1$s, Sonnenuntergang %2$s</string>
+    <string name="sun_stays_up">Die Sonne geht heute nicht unter</string>
+    <string name="sun_stays_down">Die Sonne geht heute nicht auf</string>
+    <string name="hour_earlier">Eine Stunde früher</string>
+    <string name="hour_later">Eine Stunde später</string>
+
+    <!-- Alarms -->
+    <string name="add_alarm">Wecker hinzufügen</string>
+    <string name="new_alarm">Neuer Wecker</string>
+    <string name="edit_alarm">Wecker ändern</string>
+    <string name="delete_alarm">Wecker löschen</string>
+    <string name="alarm_deleted">Wecker um %s gelöscht</string>
+    <string name="alarm_at">Wecker um %s</string>
+    <string name="no_alarms">Noch keine Wecker</string>
+    <string name="choose_alarm">Wähle einen Wecker, um ihn zu ändern.</string>
+    <string name="once">Einmal</string>
+    <string name="every_day">Jeden Tag</string>
+    <string name="weekdays">Werktags</string>
+    <string name="weekends">Am Wochenende</string>
+    <!-- The value is a city whose clock the alarm follows. -->
+    <string name="in_city">Zeit in %s</string>
+    <string name="snoozed_until">Schlummert bis %s</string>
+    <!-- The value is a day such as "Tomorrow" or "Mon 4 Jan". -->
+    <string name="skip_next">Nächsten auslassen · %s</string>
+    <string name="skipping">Ausgelassen: %s</string>
+    <string name="undo_skip">Nicht auslassen</string>
+    <string name="repeat">Wiederholen</string>
+    <string name="date">Datum</string>
+    <string name="label">Name</string>
+    <string name="sound">Ton</string>
+    <string name="sound_default">Weckton des Geräts</string>
+    <string name="sound_silent">Kein Ton</string>
+    <string name="sound_bundled">Riso Clock</string>
+    <string name="add_file">Datei hinzufügen</string>
+    <string name="cannot_read_sound">Diese Datei lässt sich nicht lesen.</string>
+    <string name="fade_in">Lauter werden</string>
+    <string name="vibrate">Vibrieren</string>
+    <string name="snooze_length">Schlummerdauer</string>
+    <string name="follows_clock">Folgt der Uhr von</string>
+    <string name="this_device">Dieses Gerät</string>
+    <string name="follow_this_device">Diesem Gerät folgen</string>
+    <string name="lost_alarms">Die gespeicherten Wecker und Timer waren beschädigt. Eine Kopie wurde aufbewahrt, aber du musst sie neu stellen.</string>
+    <string name="cannot_read_alarms">Wecker und Timer lassen sich nicht lesen.</string>
+    <string name="cannot_save_alarms">Die letzte Änderung lässt sich nicht speichern. Ist der Speicher voll?</string>
+
+    <!-- Ringing -->
+    <string name="hold_to_stop">Zum Stoppen halten</string>
+    <string name="timer_done">Zeit abgelaufen</string>
+    <string name="missed_alarm">Verpasster Wecker</string>
+    <string name="ends_at">Endet %s</string>
+    <string name="ended_at">Endete %s</string>
+    <string name="channel_ringing">Klingelnde Wecker und Timer</string>
+    <string name="channel_missed">Verpasste Wecker und Timer</string>
+    <string name="channel_status">Laufende Timer und schlummernde Wecker</string>
+
+    <!-- Permissions -->
+    <string name="permissions">Berechtigungen</string>
+    <string name="access_title">Bevor du loslegst</string>
+    <string name="access_intro">Wecker und Timer brauchen diese Berechtigungen, um dich auch zu wecken, wenn das Gerät schläft.</string>
+    <string name="access_warning">Wecker klingeln vielleicht nicht. Es fehlen Berechtigungen.</string>
+    <string name="access_boox">Schalte auf einem Boox-Gerät in dessen App-Einstellungen auch das Einfrieren von Riso Clock aus.</string>
+    <string name="fix">Beheben</string>
+    <string name="need_exact_time">Genaue Zeit</string>
+    <string name="need_exact_time_why">Klingelt in der gestellten Minute, nicht irgendwann danach.</string>
+    <string name="need_notifications">Benachrichtigungen</string>
+    <string name="need_notifications_why">Zeigt die Tasten zum Schlummern und Stoppen und meldet verpasste Wecker.</string>
+    <string name="need_full_screen">Vollbild</string>
+    <string name="need_full_screen_why">Zeigt einen klingelnden Wecker über dem Sperrbildschirm.</string>
+    <string name="need_battery">Keine Akkubeschränkung</string>
+    <string name="need_battery_why">Verhindert, dass das Gerät die App über Nacht beendet.</string>
+
+    <!-- Timers -->
+    <string name="add_timer">Timer hinzufügen</string>
+    <string name="delete_timer">Timer löschen</string>
+    <string name="add_label">Benennen</string>
+    <string name="add_minute">+1 Min.</string>
+    <string name="erase">Löschen</string>
+    <string name="pause">Pause</string>
+    <string name="reset">Zurücksetzen</string>
+
+    <!-- Stopwatch -->
+    <string name="lap">Runde</string>
+    <string name="lap_number">Runde %d</string>
+    <string name="share">Teilen</string>
+    <string name="share_total">Gesamt: %s</string>
+    <!-- Lap number, its length, and the total at its end. -->
+    <string name="share_lap">Runde %1$d: %2$s (%3$s)</string>
+
+    <!-- Settings -->
+    <string name="theme">Farben</string>
+    <string name="system">System</string>
+    <string name="paper">Papier</string>
+    <string name="ink">Tinte</string>
+    <string name="band">Muster oben</string>
+    <string name="band_dials">Zifferblätter</string>
+    <string name="band_ruler">Minutenlineal</string>
+    <string name="band_sun_moon">Sonne und Mond</string>
+    <string name="band_daylight">Tageslicht heute</string>
+    <string name="band_none">Keins</string>
+    <string name="hardware_paging">Blättern mit Tasten</string>
+    <string name="paging_hint">Mit den Lautstärke- oder Blättertasten umblättern. Am Anfang und Ende ändern Lautstärketasten, die nicht weiterblättern können, die Lautstärke.</string>
+    <string name="alarms_and_timers">Wecker und Timer</string>
+    <string name="side_buttons">Seitentasten beim Klingeln</string>
+    <string name="side_snooze">Wecker schlummern lassen</string>
+    <string name="side_stop">Wecker stoppen</string>
+    <string name="side_volume">Lautstärke ändern</string>
+    <string name="silence_after">Klingeln beenden nach</string>
+    <string name="new_alarms_start_with">Neue Wecker beginnen mit</string>
+    <string name="timer_sound">Timer-Ton</string>
+    <string name="read_error">Einstellungen konnten nicht geladen werden. Es gelten die Vorgaben.</string>
+    <string name="write_error">Einstellungen konnten nicht gespeichert werden. Wiederhole es oder ändere eine Einstellung, um alles zu speichern.</string>
+
+    <!-- About -->
+    <string name="about">Info</string>
+    <string name="about_app">Über diese App</string>
+    <string name="about_text">Wecker, Uhr, Weltuhr, Timer und Stoppuhr für E-Ink-Bildschirme. Arbeitet offline und sammelt nichts.</string>
+    <string name="version">Version %s</string>
+    <string name="credits">Dank</string>
+    <string name="credit_lheure">Aussehen, Symbole und Städtenamen stammen aus L’Heure von Jules, das auf der Uhr von LineageOS und dem Android Open Source Project beruht. Diese App ist inoffiziell. Das LineageOS Project und Google unterstützen oder empfehlen sie nicht.</string>
+    <string name="credit_data">Die Lage der Städte und die Zeitzonen stammen aus der tz-Datenbank und Natural Earth, beide gemeinfrei.</string>
+    <string name="licenses">Lizenzen</string>
+    <string name="notices">Hinweise</string>
+    <string name="covers_app">Riso Clock</string>
+    <string name="covers_apache">Teile von L’Heure, Android-Bibliotheken</string>
+    <string name="covers_font">Source Serif 4</string>
+</resources>

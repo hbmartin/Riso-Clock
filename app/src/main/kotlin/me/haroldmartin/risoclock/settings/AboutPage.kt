@@ -21,9 +21,11 @@ import me.haroldmartin.riso.RisoValueRow
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.Page
 
+/** What the app must show about work by others, as text files inside it. */
 private enum class License(@StringRes val title: Int, @StringRes val covers: Int, @RawRes val file: Int) {
     App(title = R.string.license_gpl, covers = R.string.covers_app, file = R.raw.license_gpl),
     Apache(title = R.string.license_apache, covers = R.string.covers_apache, file = R.raw.license_apache),
+    Notice(title = R.string.notices, covers = R.string.covers_apache, file = R.raw.notice),
     Font(title = R.string.license_ofl, covers = R.string.covers_font, file = R.raw.license_ofl),
 }
 

@@ -194,6 +194,7 @@
     <string name="license_gpl" translatable="false">GNU General Public License 3</string>
     <string name="license_apache" translatable="false">Apache License 2.0</string>
     <string name="license_ofl" translatable="false">SIL Open Font License 1.1</string>
+    <string name="notices">Notices</string>
     <string name="covers_app">Riso Clock</string>
     <string name="covers_apache">Parts of L’Heure, Android libraries</string>
     <string name="covers_font">Source Serif 4</string>

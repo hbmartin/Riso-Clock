@@ -1,0 +1,195 @@
+<resources>
+    <!-- Tabs -->
+    <string name="alarm">闹钟</string>
+    <string name="clock">时钟</string>
+    <string name="world">世界</string>
+    <string name="timer">计时器</string>
+    <string name="stopwatch">秒表</string>
+
+    <!-- Buttons used on several pages -->
+    <string name="add_cities">添加城市</string>
+    <string name="allow">允许</string>
+    <string name="cancel">取消</string>
+    <string name="change">更改</string>
+    <string name="done">完成</string>
+    <string name="edit">编辑</string>
+    <string name="now">现在</string>
+    <string name="off">关</string>
+    <string name="ok">确定</string>
+    <string name="retry">重试</string>
+    <string name="save">保存</string>
+    <string name="settings">设置</string>
+    <string name="snooze">稍后提醒</string>
+    <string name="start">开始</string>
+    <string name="stop">停止</string>
+
+    <!-- Lengths of time, with units as short as the language allows -->
+    <string name="length_hours">%d小时</string>
+    <string name="length_minutes">%d分钟</string>
+    <string name="length_hours_minutes">%1$d小时%2$d分钟</string>
+    <string name="length_seconds">%d秒</string>
+    <string name="hours_short">时</string>
+    <string name="minutes_short">分</string>
+    <string name="seconds_short">秒</string>
+
+    <!-- Days -->
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="yesterday">昨天</string>
+
+    <!-- Clock -->
+    <string name="faces">表盘</string>
+    <string name="face_digits">大号数字</string>
+    <string name="face_dial">指针</string>
+    <string name="face_plate">日期牌</string>
+    <string name="face_words">文字报时</string>
+    <string name="full_screen">全屏</string>
+    <string name="leave_full_screen">退出全屏</string>
+    <string name="week_number">第%d周</string>
+    <string name="day_number">第%d天</string>
+    <plurals name="days_left">
+        <item quantity="other">还剩%d天</item>
+    </plurals>
+
+    <!-- World -->
+    <string name="here">当前</string>
+    <string name="home">家</string>
+    <string name="choose_here">你的城市</string>
+    <string name="same_time">时间相同</string>
+    <string name="no_cities">还没有城市</string>
+    <string name="no_cities_hint">添加你要去的地方，把那里的一天和你的一天放在一起看。</string>
+    <string name="search_cities">搜索城市</string>
+    <string name="no_city_found">未找到城市</string>
+    <string name="move_up">上移%s</string>
+    <string name="move_down">下移%s</string>
+    <string name="remove">移除%s</string>
+    <!-- The first value is a length such as "1 h", the second a day such as "Sun 29 Mar". -->
+    <string name="clocks_forward">%2$s时钟拨快%1$s</string>
+    <string name="clocks_back">%2$s时钟拨慢%1$s</string>
+    <!-- Both values are times. -->
+    <string name="sun_times">日出%1$s，日落%2$s</string>
+    <string name="sun_stays_up">全天太阳不落</string>
+    <string name="sun_stays_down">全天太阳不升</string>
+    <string name="hour_earlier">提前一小时</string>
+    <string name="hour_later">推后一小时</string>
+
+    <!-- Alarms -->
+    <string name="add_alarm">添加闹钟</string>
+    <string name="new_alarm">新闹钟</string>
+    <string name="edit_alarm">编辑闹钟</string>
+    <string name="delete_alarm">删除闹钟</string>
+    <string name="alarm_deleted">已删除%s的闹钟</string>
+    <string name="alarm_at">%s的闹钟</string>
+    <string name="no_alarms">还没有闹钟</string>
+    <string name="choose_alarm">选择一个闹钟进行更改。</string>
+    <string name="once">一次</string>
+    <string name="every_day">每天</string>
+    <string name="weekdays">工作日</string>
+    <string name="weekends">周末</string>
+    <!-- The value is a city whose clock the alarm follows. -->
+    <string name="in_city">%s时间</string>
+    <string name="snoozed_until">稍后提醒：%s</string>
+    <!-- The value is a day such as "Tomorrow" or "Mon 4 Jan". -->
+    <string name="skip_next">跳过下一次 · %s</string>
+    <string name="skipping">跳过%s</string>
+    <string name="undo_skip">不跳过</string>
+    <string name="repeat">重复</string>
+    <string name="date">日期</string>
+    <string name="label">名称</string>
+    <string name="sound">铃声</string>
+    <string name="sound_default">设备的闹钟铃声</string>
+    <string name="sound_silent">无声</string>
+    <string name="sound_bundled">Riso Clock</string>
+    <string name="add_file">添加文件</string>
+    <string name="cannot_read_sound">无法读取此文件。</string>
+    <string name="fade_in">音量渐强</string>
+    <string name="vibrate">振动</string>
+    <string name="snooze_length">稍后提醒间隔</string>
+    <string name="follows_clock">跟随哪里的时间</string>
+    <string name="this_device">本设备</string>
+    <string name="follow_this_device">跟随本设备</string>
+    <string name="lost_alarms">已保存的闹钟和计时器已损坏。副本已保留，但你需要重新设置。</string>
+    <string name="cannot_read_alarms">无法读取闹钟和计时器。</string>
+    <string name="cannot_save_alarms">无法保存上次更改。存储空间是否已满？</string>
+
+    <!-- Ringing -->
+    <string name="hold_to_stop">按住停止</string>
+    <string name="timer_done">时间到</string>
+    <string name="missed_alarm">错过的闹钟</string>
+    <string name="ends_at">%s结束</string>
+    <string name="ended_at">已于%s结束</string>
+    <string name="channel_ringing">正在响铃的闹钟和计时器</string>
+    <string name="channel_missed">错过的闹钟和计时器</string>
+    <string name="channel_status">运行中的计时器和稍后提醒的闹钟</string>
+
+    <!-- Permissions -->
+    <string name="permissions">权限</string>
+    <string name="access_title">使用之前</string>
+    <string name="access_intro">闹钟和计时器需要这些权限，才能在设备休眠时叫醒你。</string>
+    <string name="access_warning">闹钟可能不会响。缺少一些权限。</string>
+    <string name="access_boox">在文石（Boox）设备上，还请在应用设置中关闭对 Riso Clock 的冻结。</string>
+    <string name="fix">修复</string>
+    <string name="need_exact_time">精确时间</string>
+    <string name="need_exact_time_why">在你设定的那一分钟响铃，而不是稍晚。</string>
+    <string name="need_notifications">通知</string>
+    <string name="need_notifications_why">显示稍后提醒和停止按钮，并告知错过的闹钟。</string>
+    <string name="need_full_screen">全屏</string>
+    <string name="need_full_screen_why">在锁屏上显示正在响铃的闹钟。</string>
+    <string name="need_battery">不限制电池</string>
+    <string name="need_battery_why">防止设备在夜间停止本应用。</string>
+
+    <!-- Timers -->
+    <string name="add_timer">添加计时器</string>
+    <string name="delete_timer">删除计时器</string>
+    <string name="add_label">添加名称</string>
+    <string name="add_minute">+1分钟</string>
+    <string name="erase">删除一位</string>
+    <string name="pause">暂停</string>
+    <string name="reset">重置</string>
+
+    <!-- Stopwatch -->
+    <string name="lap">计次</string>
+    <string name="lap_number">计次 %d</string>
+    <string name="share">分享</string>
+    <string name="share_total">总计：%s</string>
+    <!-- Lap number, its length, and the total at its end. -->
+    <string name="share_lap">计次 %1$d：%2$s（%3$s）</string>
+
+    <!-- Settings -->
+    <string name="theme">主题</string>
+    <string name="system">跟随系统</string>
+    <string name="paper">纸</string>
+    <string name="ink">墨</string>
+    <string name="band">顶部图案</string>
+    <string name="band_dials">表盘弧线</string>
+    <string name="band_ruler">分钟刻度尺</string>
+    <string name="band_sun_moon">日与月</string>
+    <string name="band_daylight">今日日照</string>
+    <string name="band_none">无</string>
+    <string name="hardware_paging">按键翻页</string>
+    <string name="paging_hint">使用音量键或翻页键翻页。在开头或结尾无法继续翻页时，音量键用于调节音量。</string>
+    <string name="alarms_and_timers">闹钟和计时器</string>
+    <string name="side_buttons">响铃时的侧键</string>
+    <string name="side_snooze">稍后提醒</string>
+    <string name="side_stop">停止闹钟</string>
+    <string name="side_volume">调节音量</string>
+    <string name="silence_after">响铃多久后停止</string>
+    <string name="new_alarms_start_with">新闹钟的默认值</string>
+    <string name="timer_sound">计时器铃声</string>
+    <string name="read_error">无法加载设置，正在使用默认值。</string>
+    <string name="write_error">无法保存设置。请重试，或更改任一设置以保存全部更改。</string>
+
+    <!-- About -->
+    <string name="about">关于</string>
+    <string name="about_app">关于本应用</string>
+    <string name="about_text">适用于电子墨水屏的闹钟、时钟、世界时钟、计时器和秒表。离线运行，不收集任何信息。</string>
+    <string name="version">版本 %s</string>
+    <string name="credits">致谢</string>
+    <string name="credit_lheure">外观、图标和城市名称来自 Jules 的 L’Heure，它基于 LineageOS 和 Android Open Source Project 的时钟。本应用为非官方应用，LineageOS Project 和 Google 均不为其提供支持或认可。</string>
+    <string name="credit_data">城市位置和时区来自 tz 数据库和 Natural Earth，两者均属公有领域。</string>
+    <string name="licenses">许可证</string>
+    <string name="notices">声明</string>
+    <string name="covers_app">Riso Clock</string>
+    <string name="covers_apache">L’Heure 的部分内容、Android 库</string>
+    <string name="covers_font">Source Serif 4</string>
+</resources>
