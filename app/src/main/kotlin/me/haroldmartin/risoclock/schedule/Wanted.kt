@@ -53,6 +53,8 @@ internal val Schedule.ringingNow: RingingNow
         )
     }
 
+internal val Schedule.isRinging: Boolean get() = !ringingNow.isQuiet
+
 /** The next time an alarm goes off, a snooze included. */
 internal fun Schedule.nextAlarmAt(now: Moment): Long? {
     val snoozes = rings.mapNotNull(Ring::snoozedUntil).map { it.rebased(now).wall }

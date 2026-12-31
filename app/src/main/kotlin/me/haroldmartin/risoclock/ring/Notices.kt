@@ -1,0 +1,139 @@
+package me.haroldmartin.risoclock.ring
+
+import android.Manifest
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import me.haroldmartin.risoclock.MainActivity
+import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.look.TimeText
+import me.haroldmartin.risoclock.look.time
+import me.haroldmartin.risoclock.schedule.Notice
+import java.time.ZoneId
+import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+
+private const val STATUS_CHANNEL = "status"
+private const val MISSED_CHANNEL = "missed"
+internal const val RINGING_CHANNEL = "ringing"
+
+private const val SNOOZED_TAG = "snoozed"
+private const val MISSED_TAG = "missed-alarm"
+private const val RUNNING_TAG = "running"
+private const val UNANSWERED_TAG = "unanswered"
+
+private val Notice.tag: String
+    get() = when (this) {
+        is Notice.Snoozed -> SNOOZED_TAG
+        is Notice.MissedAlarm -> MISSED_TAG
+        is Notice.RunningTimer -> RUNNING_TAG
+        is Notice.UnansweredTimer -> UNANSWERED_TAG
+    }
+
+/** The device's way to write a time, for text outside the app's own pages. */
+internal val Context.timeText: TimeText
+    get() = TimeText(
+        locale = resources.configuration.locales[0] ?: Locale.getDefault(),
+        is24Hour = android.text.format.DateFormat.is24HourFormat(this),
+    )
+
+internal fun Context.createChannels() {
+    val channels = listOf(
+        Triple(RINGING_CHANNEL, NotificationManagerCompat.IMPORTANCE_HIGH, R.string.channel_ringing),
+        Triple(MISSED_CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT, R.string.channel_missed),
+        Triple(STATUS_CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW, R.string.channel_status),
+    ).map { (id, importance, name) ->
+        // The service makes the sound, so the notification itself stays quiet.
+        NotificationChannelCompat.Builder(id, importance).setName(getString(name)).setSound(null, null).build()
+    }
+    NotificationManagerCompat.from(this).createNotificationChannelsCompat(channels)
+}
+
+internal val Context.areNoticesAllowed: Boolean
+    get() = NotificationManagerCompat.from(this).areNotificationsEnabled()
+
+/** Says that the user came from the notification about a missed alarm, which is then gone. */
+internal const val READ_MISSED = "me.haroldmartin.risoclock.READ_MISSED"
+
+private fun Context.openApp(action: String = Intent.ACTION_VIEW): PendingIntent = PendingIntent.getActivity(
+    this,
+    0,
+    Intent(this, MainActivity::class.java).setAction(action),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+)
+
+/** Keeps the quiet notifications in step with the schedule. They say when something ends and never count. */
+internal class Notices(private val context: Context) {
+    private val manager = NotificationManagerCompat.from(context)
+    private val shown = MutableStateFlow<List<Notice>?>(null)
+
+    fun show(notices: List<Notice>) {
+        val before = shown.value
+        val kept = notices.map { it.tag to it.key }
+        // Another process of this app may have left some behind, so look at what is really there the first time.
+        val present = before?.map { it.tag to it.key } ?: manager.activeNotifications.map { it.tag to it.id }
+        present.filter { (tag, _) -> tag in ownTags }.filter { it !in kept }
+            .forEach { (tag, key) -> manager.cancel(tag, key) }
+        notices.filter { it !in before.orEmpty() }.forEach(::post)
+        shown.value = notices
+    }
+
+    private fun post(notice: Notice) {
+        val permission = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+        if (permission == PackageManager.PERMISSION_GRANTED || context.areNoticesAllowed) {
+            context.createChannels()
+            manager.notify(notice.tag, notice.key, context.build(notice))
+        }
+    }
+}
+
+private val ownTags = setOf(SNOOZED_TAG, MISSED_TAG, RUNNING_TAG, UNANSWERED_TAG)
+
+private fun Context.build(notice: Notice): Notification {
+    val zone = ZoneId.systemDefault()
+    fun time(millis: Long) = timeText.time(millis = millis, zone = zone)
+    fun action(label: Int, action: RingAction) = NotificationCompat.Action(
+        0,
+        getString(label),
+        RingReceiver.intent(context = this, action = action, key = notice.key),
+    )
+    val builder = NotificationCompat.Builder(this, if (notice.isMiss) MISSED_CHANNEL else STATUS_CHANNEL)
+        .setSmallIcon(if (notice.isAlarm) R.drawable.ic_alarm else R.drawable.ic_timer)
+        .setContentIntent(openApp())
+        .setOnlyAlertOnce(true)
+        .setShowWhen(false)
+    return when (notice) {
+        is Notice.Snoozed -> builder.setOngoing(true)
+            .setContentTitle(notice.label.ifEmpty { getString(R.string.alarm) })
+            .setContentText(getString(R.string.snoozed_until, time(notice.until)))
+            .addAction(action(label = R.string.stop, action = RingAction.EndSnooze))
+
+        is Notice.MissedAlarm -> builder.setAutoCancel(true)
+            .setContentIntent(openApp(READ_MISSED))
+            .setContentTitle(getString(R.string.missed_alarm))
+            .setContentText(listOf(time(notice.due), notice.label).filter(String::isNotEmpty).joinToString(" · "))
+            .setDeleteIntent(
+                RingReceiver.intent(context = this, action = RingAction.ReadMissed, key = notice.key),
+            )
+
+        is Notice.RunningTimer -> builder.setOngoing(true)
+            .setContentTitle(notice.label.ifEmpty { getString(R.string.timer) })
+            .setContentText(getString(R.string.ends_at, time(notice.end)))
+
+        is Notice.UnansweredTimer -> builder.setAutoCancel(true)
+            .setContentTitle(notice.label.ifEmpty { getString(R.string.timer) })
+            .setContentText(getString(R.string.ended_at, time(notice.end)))
+            .setDeleteIntent(
+                RingReceiver.intent(context = this, action = RingAction.ResetTimer, key = notice.key),
+            )
+    }.build()
+}
+
+private val Notice.isMiss: Boolean get() = this is Notice.MissedAlarm || this is Notice.UnansweredTimer
+private val Notice.isAlarm: Boolean get() = this is Notice.MissedAlarm || this is Notice.Snoozed
