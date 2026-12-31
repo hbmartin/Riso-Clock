@@ -64,10 +64,11 @@ private fun Schedule.unanswered(over: List<Ring>): Schedule {
 private fun Schedule.withDueAlarms(now: Moment): Schedule {
     if (!now.isClockSet) return this
     val known = copy(alarms = alarms.map { it.withPlausibleHistory(now) })
-    return known.alarms.filter(Alarm::isEnabled).fold(known) { schedule, alarm ->
+    val rung = known.alarms.filter(Alarm::isEnabled).fold(known) { schedule, alarm ->
         val due = alarm.lastDue(now)
         if (due == null) schedule else schedule.ringing(alarm = alarm, due = due, now = now)
     }
+    return rung.copy(alarms = rung.alarms.map { it.withPastSkipDropped(now) })
 }
 
 // After the user turns the clock back, its alarms are ahead again.

@@ -119,6 +119,7 @@
     <string name="ends_at">%s结束</string>
     <string name="ended_at">已于%s结束</string>
     <string name="channel_ringing">正在响铃的闹钟和计时器</string>
+    <string name="channel_backup">备用闹钟铃声</string>
     <string name="channel_missed">错过的闹钟和计时器</string>
     <string name="channel_status">运行中的计时器和稍后提醒的闹钟</string>
 

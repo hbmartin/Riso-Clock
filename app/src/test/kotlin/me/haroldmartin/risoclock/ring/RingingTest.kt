@@ -1,5 +1,9 @@
 package me.haroldmartin.risoclock.ring
 
+import me.haroldmartin.risoclock.settings.Settings
+import me.haroldmartin.risoclock.schedule.RingingNow
+import me.haroldmartin.risoclock.schedule.Sound
+import android.media.AudioAttributes
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Notification
@@ -112,13 +116,42 @@ class RingingTest {
     @Test
     fun aTimerWakesTheDeviceAndSaysWhenItEnds() {
         change { now -> withNewTimer(length = 5 * MINUTE, now = now) }
-        val planned = alarms.scheduledAlarms.single()
-        assertNull(planned.alarmClockInfo)
-        assertEquals(AlarmManager.ELAPSED_REALTIME_WAKEUP, planned.type)
+        // Any other kind of wake-up may come late when two timers end minutes apart on a sleeping device.
+        assertNotNull(alarms.scheduledAlarms.single().alarmClockInfo)
         assertEquals("Timer", shown("running").title)
         change { copy(timers = emptyList()) }
         assertNull(shown("running"))
         assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun aNotificationComesOnceItIsAllowed() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notices.setNotificationsEnabled(false)
+        change { now -> withNewTimer(length = 5 * MINUTE, now = now) }
+        assertNull(shown("running"))
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notices.setNotificationsEnabled(true)
+        change { this }
+        assertEquals("Timer", shown("running").title)
+    }
+
+    @Test
+    fun aNotificationRingsInPlaceOfTheService() {
+        fun standIn(sound: Sound): Notification {
+            app.showStandIn(ringing = RingingNow(alarms = listOf(run.copy(sound = sound))), settings = Settings())
+            val shown = notices.allNotifications.single()
+            assertTrue(shown.flags and Notification.FLAG_INSISTENT != 0)
+            app.clearStandIn()
+            assertTrue(notices.allNotifications.isEmpty())
+            return shown
+        }
+        app.createChannels()
+        val manager = requireNotNull(app.getSystemService<NotificationManager>())
+        val loud = manager.getNotificationChannel(standIn(Sound.Default).channelId)
+        assertEquals("android.resource://${app.packageName}/raw/fallback_alarm", loud.sound.toString())
+        assertEquals(AudioAttributes.USAGE_ALARM, loud.audioAttributes.usage)
+        assertNull(manager.getNotificationChannel(standIn(Sound.Silent).channelId).sound)
     }
 
     @Test
@@ -184,7 +217,7 @@ class RingingTest {
         }
         assertEquals("Missed alarm", shown("missed-alarm").title)
         val open = shadowOf(shown("missed-alarm")?.contentIntent).savedIntent
-        assertEquals(READ_MISSED, open.action)
+        assertEquals(READ_MISSED, open.component?.className)
 
         Robolectric.buildActivity(MainActivity::class.java, open).create()
         settle { shown("missed-alarm") == null }

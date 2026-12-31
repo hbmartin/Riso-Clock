@@ -7,10 +7,10 @@ package me.haroldmartin.risoclock.schedule
  * asking for it again is harmless and a restart loses nothing.
  */
 internal data class Wanted(
-    /** Wall-clock milliseconds of the next alarm or the end of the next snooze. */
-    val alarmAt: Long?,
-    /** Milliseconds since start of the next timer's end, or of the moment something has rung long enough. */
-    val checkAt: Long?,
+    /** Wall-clock milliseconds of the next alarm, the end of the next snooze or the next timer's end. */
+    val ringAt: Long?,
+    /** Milliseconds since start of the moment something has rung long enough. */
+    val quietAt: Long?,
     val ringing: RingingNow,
     val notices: List<Notice>,
 )
@@ -63,17 +63,13 @@ internal fun Schedule.nextAlarmAt(now: Moment): Long? {
 
 internal fun Schedule.wanted(now: Moment): Wanted {
     val silence = now.silence.toMillis()
-    val timerEnds = timers.mapNotNull { timer ->
-        when (timer.state) {
-            is TimerState.Running -> timer.state.end.elapsed
-            is TimerState.Ringing -> timer.state.end.elapsed + silence
-            is TimerState.Paused, is TimerState.Unanswered -> null
-        }
-    }
-    val ringEnds = rings.mapNotNull(Ring::ringingSince).map { it.elapsed + silence }
+    val states = timers.map(Timer::state)
+    val timerEnds = states.filterIsInstance<TimerState.Running>().map { it.end.rebased(now).wall }
+    val timersOver = states.filterIsInstance<TimerState.Ringing>().map { it.end }
+    val ringingSince = rings.mapNotNull(Ring::ringingSince) + timersOver
     return Wanted(
-        alarmAt = nextAlarmAt(now),
-        checkAt = (timerEnds + ringEnds).minOrNull(),
+        ringAt = (timerEnds + listOfNotNull(nextAlarmAt(now))).minOrNull(),
+        quietAt = ringingSince.minOfOrNull { it.elapsed + silence },
         ringing = ringingNow,
         notices = notices(),
     )

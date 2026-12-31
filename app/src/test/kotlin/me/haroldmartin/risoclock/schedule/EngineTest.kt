@@ -36,7 +36,7 @@ class EngineTest {
 
         override suspend fun moment(): Moment = clockwork.now
 
-        override fun arrange(wanted: Wanted) {
+        override suspend fun arrange(wanted: Wanted) {
             log.add("arrange")
             this.wanted = wanted
         }
@@ -52,7 +52,7 @@ class EngineTest {
         engine.change { now -> withAlarm(daily, now) }
         assertEquals(listOf("arrange", "save"), log)
         assertEquals(1, store.saved.alarms.size)
-        assertEquals(desk.clockwork.now.wall.plusSeconds(3600).toEpochMilli(), desk.wanted?.alarmAt)
+        assertEquals(desk.clockwork.now.wall.plusSeconds(3600).toEpochMilli(), desk.wanted?.ringAt)
     }
 
     @Test
@@ -61,7 +61,7 @@ class EngineTest {
         store.isBroken = true
         engine.change { now -> withAlarm(daily, now) }
         assertEquals(StoreProblem.CannotSave, engine.problem.value)
-        assertTrue(desk.wanted?.alarmAt != null)
+        assertTrue(desk.wanted?.ringAt != null)
 
         store.isBroken = false
         engine.catchUp()

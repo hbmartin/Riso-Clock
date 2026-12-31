@@ -122,6 +122,7 @@
     <string name="ends_at">До %s</string>
     <string name="ended_at">Закончился в %s</string>
     <string name="channel_ringing">Звонящие будильники и таймеры</string>
+    <string name="channel_backup">Резервный сигнал будильника</string>
     <string name="channel_missed">Пропущенные будильники и таймеры</string>
     <string name="channel_status">Идущие таймеры и отложенные будильники</string>
 

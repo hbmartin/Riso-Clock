@@ -19,6 +19,7 @@ import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.clock
 import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.RingingNow
+import me.haroldmartin.risoclock.schedule.Sound
 import me.haroldmartin.risoclock.schedule.StoreProblem
 import me.haroldmartin.risoclock.schedule.ringingNow
 import me.haroldmartin.risoclock.settings.Settings
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 private const val NOTIFICATION = 1
+private const val STAND_IN = 2
 private const val HANDOVER = 10_000L
 private const val LONGEST_RING = 65 * 60_000L
 private const val TAG = "RisoClock:ring"
@@ -98,25 +100,27 @@ internal class RingService : LifecycleService() {
         try {
             val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
             ServiceCompat.startForeground(this, NOTIFICATION, notification, type)
+            clearStandIn()
         } catch (error: IllegalStateException) {
             Log.w(TAG, "The service may not run in front", error)
-            notifyRinging(notification)
+            notifyIfAllowed(tag = null, id = STAND_IN, notification = notification)
         } catch (error: SecurityException) {
             Log.w(TAG, "The service lacks its permission", error)
-            notifyRinging(notification)
+            notifyIfAllowed(tag = null, id = STAND_IN, notification = notification)
         }
     }
 
     companion object {
-        /** Starts the sound. When the system refuses, a notification that opens the ringing page takes its place. */
-        fun start(context: Context, ringing: RingingNow) {
+        /** Starts the sound. Returns false when the system refuses, and something else has to take its place. */
+        fun start(context: Context): Boolean {
             context.newWakeLock()?.acquire(HANDOVER)
             context.createChannels()
-            try {
+            return try {
                 ContextCompat.startForegroundService(context, Intent(context, RingService::class.java))
+                true
             } catch (error: IllegalStateException) {
                 Log.w(TAG, "The service may not start from here", error)
-                context.notifyRinging(context.ringNotification(ringing))
+                false
             }
         }
     }
@@ -125,14 +129,22 @@ internal class RingService : LifecycleService() {
 private fun Context.newWakeLock(): PowerManager.WakeLock? =
     getSystemService<PowerManager>()?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG)
 
-/** Takes away the notification that stood in for the service. The service removes its own. */
-internal fun Context.clearRinging() = NotificationManagerCompat.from(this).cancel(NOTIFICATION)
+/**
+ * Rings in place of the service with a notification that repeats its own sound until it is answered. It opens the
+ * ringing page, from where the service may start.
+ */
+internal fun Context.showStandIn(ringing: RingingNow, settings: Settings) {
+    val isSilent = ringing.voice(settings)?.sound == Sound.Silent
+    val notification = ringNotification(ringing = ringing, channel = if (isSilent) RINGING_CHANNEL else BACKUP_CHANNEL)
+    notification.flags = notification.flags or Notification.FLAG_INSISTENT
+    notifyIfAllowed(tag = null, id = STAND_IN, notification = notification)
+}
 
-private fun Context.notifyRinging(notification: Notification) =
-    notifyIfAllowed(tag = null, id = NOTIFICATION, notification = notification)
+/** Takes away the notification that stood in for the service. The service removes its own. */
+internal fun Context.clearStandIn() = NotificationManagerCompat.from(this).cancel(STAND_IN)
 
 /** The notification that opens the ringing page over the lock screen, or offers its buttons above another app. */
-internal fun Context.ringNotification(ringing: RingingNow): Notification {
+internal fun Context.ringNotification(ringing: RingingNow, channel: String = RINGING_CHANNEL): Notification {
     val open = PendingIntent.getActivity(
         this,
         NOTIFICATION,
@@ -141,7 +153,7 @@ internal fun Context.ringNotification(ringing: RingingNow): Notification {
     )
     val isTimer = ringing.alarms.isEmpty() && ringing.timers.isNotEmpty()
     val label = (ringing.alarms.map { it.label } + ringing.timers.map { it.label }).firstOrNull(String::isNotEmpty)
-    val builder = NotificationCompat.Builder(this, RINGING_CHANNEL)
+    val builder = NotificationCompat.Builder(this, channel)
         .setSmallIcon(if (isTimer) R.drawable.ic_timer else R.drawable.ic_alarm)
         .setContentTitle(label ?: getString(if (isTimer) R.string.timer_done else R.string.alarm))
         .setContentText(timeText.time(ZonedDateTime.now()))
@@ -150,6 +162,7 @@ internal fun Context.ringNotification(ringing: RingingNow): Notification {
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setOngoing(true)
+        .setOnlyAlertOnce(true)
         .setContentIntent(open)
         .setFullScreenIntent(open, true)
     val buttons = if (isTimer) {

@@ -4,13 +4,16 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import me.haroldmartin.risoclock.MainActivity
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.TimeText
@@ -23,6 +26,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 private const val STATUS_CHANNEL = "status"
 private const val MISSED_CHANNEL = "missed"
 internal const val RINGING_CHANNEL = "ringing"
+
+/** For the notification that has to make the sound itself because the service may not run. */
+internal const val BACKUP_CHANNEL = "backup"
 
 private const val SNOOZED_TAG = "snoozed"
 private const val MISSED_TAG = "missed-alarm"
@@ -53,7 +59,23 @@ internal fun Context.createChannels() {
         // The service makes the sound, so the notification itself stays quiet.
         NotificationChannelCompat.Builder(id, importance).setName(getString(name)).setSound(null, null).build()
     }
-    NotificationManagerCompat.from(this).createNotificationChannelsCompat(channels)
+    NotificationManagerCompat.from(this).createNotificationChannelsCompat(channels + backupChannel())
+}
+
+private fun Context.backupChannel(): NotificationChannelCompat {
+    // The system keeps this address, and the number of a resource changes from version to version.
+    val id = R.raw.fallback_alarm
+    val path = "${resources.getResourceTypeName(id)}/${resources.getResourceEntryName(id)}"
+    val sound = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://$packageName/$path".toUri()
+    val asAlarm = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+    return NotificationChannelCompat.Builder(BACKUP_CHANNEL, NotificationManagerCompat.IMPORTANCE_HIGH)
+        .setName(getString(R.string.channel_backup))
+        .setSound(sound, asAlarm)
+        .setVibrationEnabled(true)
+        .build()
 }
 
 internal val Context.areNoticesAllowed: Boolean
@@ -68,13 +90,16 @@ internal fun Context.notifyIfAllowed(tag: String?, id: Int, notification: Notifi
     }
 }
 
-/** Says that the user came from the notification about a missed alarm, which is then gone. */
-internal const val READ_MISSED = "me.haroldmartin.risoclock.READ_MISSED"
+/**
+ * The way into the app from the notification about a missed alarm, which is then gone. Another app can't start this
+ * alias of the main page, so it can't take the notification away.
+ */
+internal const val READ_MISSED = "me.haroldmartin.risoclock.ReadMissed"
 
-private fun Context.openApp(action: String = Intent.ACTION_VIEW): PendingIntent = PendingIntent.getActivity(
+private fun Context.openApp(page: String = MainActivity::class.java.name): PendingIntent = PendingIntent.getActivity(
     this,
     0,
-    Intent(this, MainActivity::class.java).setAction(action),
+    Intent(Intent.ACTION_VIEW).setClassName(this, page),
     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
 )
 
@@ -91,7 +116,8 @@ internal class Notices(private val context: Context) {
         present.filter { (tag, _) -> tag in ownTags }.filter { it !in kept }
             .forEach { (tag, key) -> manager.cancel(tag, key) }
         notices.filter { it !in before.orEmpty() }.forEach(::post)
-        shown.value = notices
+        // Without permission nothing was shown, so all of it is due once the user gives it.
+        shown.value = notices.takeIf { context.areNoticesAllowed }
     }
 
     private fun post(notice: Notice) {

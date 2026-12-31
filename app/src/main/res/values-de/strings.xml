@@ -120,6 +120,7 @@
     <string name="ends_at">Endet %s</string>
     <string name="ended_at">Endete %s</string>
     <string name="channel_ringing">Klingelnde Wecker und Timer</string>
+    <string name="channel_backup">Ersatz-Weckton</string>
     <string name="channel_missed">Verpasste Wecker und Timer</string>
     <string name="channel_status">Laufende Timer und schlummernde Wecker</string>
 

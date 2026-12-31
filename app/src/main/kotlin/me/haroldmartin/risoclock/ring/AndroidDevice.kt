@@ -20,7 +20,7 @@ internal class AndroidDevice(private val context: Context, private val settings:
     private val wakeUps = WakeUps(context)
 
     override suspend fun moment(): Moment {
-        val minutes = settings.catch { emit(Settings()) }.first().silenceMinutes
+        val minutes = choices().silenceMinutes
         return Moment(
             wall = Instant.now(),
             elapsed = SystemClock.elapsedRealtime(),
@@ -30,13 +30,14 @@ internal class AndroidDevice(private val context: Context, private val settings:
         )
     }
 
-    override fun arrange(wanted: Wanted) {
+    private suspend fun choices() = settings.catch { emit(Settings()) }.first()
+
+    override suspend fun arrange(wanted: Wanted) {
         wakeUps.arrange(wanted)
         notices.show(wanted.notices)
-        if (wanted.ringing.isQuiet) {
-            context.clearRinging()
-        } else {
-            RingService.start(context = context, ringing = wanted.ringing)
+        when {
+            wanted.ringing.isQuiet -> context.clearStandIn()
+            !RingService.start(context) -> context.showStandIn(ringing = wanted.ringing, settings = choices())
         }
     }
 }

@@ -82,6 +82,21 @@ class AlarmTest {
     }
 
     @Test
+    fun takingBackASkipAfterItsTimeRingsNothing() {
+        listOf("2026-03-10T07:05", "2026-03-10T09:00").forEach { later ->
+            val clock = Clockwork("2026-03-10T06:00")
+            clock.set(Alarm(minuteOfDay = at(7), weekdays = everyDay))
+            clock.change { now -> withSkipped(1, true, now) }
+            clock.passUntil(later)
+            assertNull(clock.schedule.alarms.single().skipped)
+            clock.change { now -> withSkipped(1, false, now) }
+            assertFalse(clock.isRinging)
+            assertTrue(clock.schedule.missed.isEmpty())
+            assertEquals("2026-03-11T07:00", clock.nextAlarm())
+        }
+    }
+
+    @Test
     fun aSkippedWeeklyAlarmComesBackAWeekLater() {
         val clock = Clockwork("2026-03-10T06:00")
         clock.set(Alarm(minuteOfDay = at(7), weekdays = setOf(DayOfWeek.TUESDAY)))

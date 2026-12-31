@@ -34,6 +34,13 @@ internal fun Alarm.nextAfter(after: Instant, device: ZoneId): ZonedDateTime? {
 
 private fun Alarm.timeOn(day: LocalDate, zone: ZoneId) = ZonedDateTime.of(day, time, zone).withEarlierOffsetAtOverlap()
 
+/** The alarm without a skipped day whose time is over. It counts as dealt with, so that it can't ring any more. */
+internal fun Alarm.withPastSkipDropped(now: Moment): Alarm {
+    val time = skipped?.let { timeOn(day = LocalDate.ofEpochDay(it), zone = zoneOr(now.zone)).toInstant() }
+    val isOver = time != null && time <= now.wall
+    return if (isOver) copy(skipped = null, handled = maxOf(handled, time.toEpochMilli())) else this
+}
+
 /** The next time this alarm rings if it is on. */
 internal fun Alarm.next(now: Moment): ZonedDateTime? =
     if (isEnabled) nextAfter(after = maxOf(now.wall, Instant.ofEpochMilli(handled)), device = now.zone) else null

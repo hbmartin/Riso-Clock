@@ -45,10 +45,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Whatever the app missed while it was stopped is put right before the user sees it.
-        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { clock.engine.catchUp() } }
-        lifecycleScope.launch { tidySounds() }
-        if (savedInstanceState == null) follow(intent)
+        // Puts right what the app missed while it was away, and shows what a permission given just now allows.
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { clock.engine.catchUp() } }
+        if (savedInstanceState == null) {
+            // Only now is no page left that could bring back a deleted alarm and its sound.
+            lifecycleScope.launch { tidySounds() }
+            follow(intent)
+        }
         addOnNewIntentListener(::follow)
         setContent {
             val model = viewModel { SettingsModel(clock.settings) }
@@ -57,7 +60,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun follow(intent: Intent) {
-        if (intent.action == READ_MISSED) lifecycleScope.launch { clock.engine.change { withMissedRead() } }
+        if (intent.component?.className == READ_MISSED) {
+            lifecycleScope.launch { clock.engine.change { withMissedRead() } }
+        }
     }
 
     private suspend fun tidySounds() {

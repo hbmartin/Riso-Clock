@@ -38,6 +38,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Opens the app from the notification about a missed alarm. Only the app itself can use it. -->
+        <activity-alias
+            android:name=".ReadMissed"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
+
         <!-- These run before the first unlock after a restart, so that an alarm still rings then. -->
         <activity
             android:name=".ring.RingActivity"

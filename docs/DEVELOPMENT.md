@@ -31,7 +31,7 @@ The minimum device API is 29. The target is 37. The compiler needs the 37.1 plat
 
 1. `Schedule` is everything that must survive a restart. Every change goes through `Engine`, one at a time. It brings the schedule up to date, makes the change and saves it.
 2. `Schedule.wanted` works out from the saved state alone what the device should do: when to wake up, what rings and which notifications show. `AndroidDevice` does that. Doing it twice changes nothing, so the app does it again whenever it starts, the device restarts, or the clock or time zone changes.
-3. Alarms wake the device through `setAlarmClock`. Timers and the end of a ring use `setExactAndAllowWhileIdle`. `RingReceiver` then catches up, and `RingService` sounds for as long as the schedule says that something rings. The service decides nothing itself.
+3. Alarms, snoozes and timers wake the device through `setAlarmClock`, because a sleeping device may delay the other exact wake-ups when they come minutes apart. The end of a ring uses `setExactAndAllowWhileIdle`. `RingReceiver` then catches up, and `RingService` sounds for as long as the schedule says that something rings. The service decides nothing itself. When the system refuses to start it, a notification with its own sound rings instead.
 4. Both files are in storage that can be read before the first unlock, so an alarm rings after a restart in the night. A damaged schedule is kept beside the new one, and the Alarm page says so.
 
 Do not decide anything in a receiver, the service or a page that `Schedule` could decide. Add a test to `AlarmTest` or `TimerTest` first. `Clockwork` there moves time, restarts the device and travels between time zones.

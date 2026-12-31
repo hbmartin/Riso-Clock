@@ -121,6 +121,7 @@
     <string name="ends_at">Fin %s</string>
     <string name="ended_at">Terminé à %s</string>
     <string name="channel_ringing">Alarmes et minuteurs qui sonnent</string>
+    <string name="channel_backup">Sonnerie de secours</string>
     <string name="channel_missed">Alarmes et minuteurs manqués</string>
     <string name="channel_status">Minuteurs en cours et alarmes reportées</string>
 

@@ -18,7 +18,7 @@ internal interface Device {
     suspend fun moment(): Moment
 
     /** Makes the device do what is [wanted]. Doing it again changes nothing. */
-    fun arrange(wanted: Wanted)
+    suspend fun arrange(wanted: Wanted)
 }
 
 internal enum class StoreProblem { CannotRead, CannotSave }

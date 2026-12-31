@@ -10,8 +10,8 @@ import androidx.core.content.getSystemService
 import me.haroldmartin.risoclock.MainActivity
 import me.haroldmartin.risoclock.schedule.Wanted
 
-private const val ALARM_REQUEST = 1
-private const val CHECK_REQUEST = 2
+private const val RING_REQUEST = 1
+private const val QUIET_REQUEST = 2
 private const val SHOW_REQUEST = 3
 
 /** Whether the app may wake the device at an exact time. Always so from Android 13. */
@@ -19,19 +19,20 @@ internal val Context.isExactWakingAllowed: Boolean
     get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
         getSystemService<AlarmManager>()?.canScheduleExactAlarms() == true
 
-/** Asks the system to wake the app: once for the next alarm, once for the next timer or the end of a ring. */
+/** Asks the system to wake the app: once for what rings next, once for the end of what rings now. */
 internal class WakeUps(private val context: Context) {
     private val manager = context.getSystemService<AlarmManager>()
 
     fun arrange(wanted: Wanted) {
-        val alarm = wakeIntent(ALARM_REQUEST)
-        val check = wakeIntent(CHECK_REQUEST)
-        if (wanted.alarmAt == null) manager?.cancel(alarm) else wakeForAlarm(at = wanted.alarmAt, intent = alarm)
-        if (wanted.checkAt == null) manager?.cancel(check) else wakeForCheck(at = wanted.checkAt, intent = check)
+        val ring = wakeIntent(RING_REQUEST)
+        val quiet = wakeIntent(QUIET_REQUEST)
+        if (wanted.ringAt == null) manager?.cancel(ring) else wakeToRing(at = wanted.ringAt, intent = ring)
+        if (wanted.quietAt == null) manager?.cancel(quiet) else wakeToEnd(at = wanted.quietAt, intent = quiet)
     }
 
-    // The system treats this as the user's next alarm: it shows it and wakes up fully some time before it.
-    private fun wakeForAlarm(at: Long, intent: PendingIntent) {
+    // The system treats this as the user's next alarm: it shows it and wakes up fully some time before it. Timers go
+    // this way too. A sleeping device holds back every other kind of wake-up when several come within minutes.
+    private fun wakeToRing(at: Long, intent: PendingIntent) {
         if (context.isExactWakingAllowed) {
             val show = PendingIntent.getActivity(
                 context,
@@ -45,7 +46,7 @@ internal class WakeUps(private val context: Context) {
         }
     }
 
-    private fun wakeForCheck(at: Long, intent: PendingIntent) {
+    private fun wakeToEnd(at: Long, intent: PendingIntent) {
         if (context.isExactWakingAllowed) {
             manager?.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
         } else {

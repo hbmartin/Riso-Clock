@@ -121,6 +121,7 @@
     <string name="ends_at">Termina %s</string>
     <string name="ended_at">Terminó a las %s</string>
     <string name="channel_ringing">Alarmas y temporizadores que suenan</string>
+    <string name="channel_backup">Sonido de alarma de reserva</string>
     <string name="channel_missed">Alarmas y temporizadores perdidos</string>
     <string name="channel_status">Temporizadores en marcha y alarmas pospuestas</string>
 

@@ -122,6 +122,7 @@
     <string name="ends_at">Ends %s</string>
     <string name="ended_at">Ended %s</string>
     <string name="channel_ringing">Ringing alarms and timers</string>
+    <string name="channel_backup">Backup alarm sound</string>
     <string name="channel_missed">Missed alarms and timers</string>
     <string name="channel_status">Running timers and snoozed alarms</string>
 

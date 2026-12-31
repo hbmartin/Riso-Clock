@@ -61,7 +61,7 @@ class TimerTest {
         clock.start(1)
         clock.pass(1.minutes)
         assertFalse(clock.schedule.ringingNow.isQuiet)
-        assertEquals(clock.now.elapsed + 600_000, clock.schedule.wanted(clock.now).checkAt)
+        assertEquals(clock.now.elapsed + 600_000, clock.schedule.wanted(clock.now).quietAt)
         clock.pass(10.minutes)
         assertTrue(clock.schedule.ringingNow.isQuiet)
         assertTrue(clock.schedule.wanted(clock.now).notices.single() is Notice.UnansweredTimer)

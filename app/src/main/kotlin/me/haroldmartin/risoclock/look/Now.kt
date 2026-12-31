@@ -31,7 +31,8 @@ private const val MARGIN = 20L
 /** The present minute. It changes on the minute, or when the clock or time zone does, and rests while hidden. */
 @Composable
 internal fun rememberNow(): ZonedDateTime {
-    val context = LocalContext.current
+    // The app outlives a turn of the device. A page that is gone has already lost its receivers.
+    val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var now by remember { mutableStateOf(currentMinute()) }
     LaunchedEffect(context, lifecycle) {

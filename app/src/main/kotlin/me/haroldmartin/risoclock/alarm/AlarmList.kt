@@ -40,6 +40,7 @@ import me.haroldmartin.risoclock.schedule.StoreProblem
 import me.haroldmartin.risoclock.schedule.next
 import me.haroldmartin.risoclock.schedule.snoozedUntil
 import me.haroldmartin.risoclock.schedule.time
+import me.haroldmartin.risoclock.schedule.withPastSkipDropped
 import java.time.LocalDate
 
 // Room for the focus ring around text that has no outline.
@@ -182,6 +183,7 @@ private fun AlarmPlan(alarm: Alarm, state: AlarmsState, page: PageContext, actio
     val (now, text) = page
     val snooze = state.schedule.rings.find { it.alarmId == alarm.id }?.snoozedUntil
     val next = if (alarm.weekdays.isEmpty()) null else alarm.next(now.toMoment())
+    val skipped = alarm.withPastSkipDropped(now.toMoment()).skipped
     when {
         snooze != null -> Plan(
             text = stringResource(R.string.snoozed_until, text.time(millis = snooze.wall, zone = now.zone)),
@@ -189,8 +191,8 @@ private fun AlarmPlan(alarm: Alarm, state: AlarmsState, page: PageContext, actio
             onClick = { actions.endSnooze(alarm.id) },
         )
 
-        next != null && alarm.skipped != null -> Plan(
-            text = stringResource(R.string.skipping, text.shortDay(LocalDate.ofEpochDay(alarm.skipped))),
+        next != null && skipped != null -> Plan(
+            text = stringResource(R.string.skipping, text.shortDay(LocalDate.ofEpochDay(skipped))),
             action = stringResource(R.string.undo_skip),
             onClick = { actions.skip(id = alarm.id, isSkipping = false) },
         )
