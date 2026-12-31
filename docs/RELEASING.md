@@ -27,7 +27,7 @@ Verification and signing check for untracked files even if your Git configuratio
 
 For projects with a tracked `build.gradle` or `build.gradle.kts`, the check treats `build/kotlin-dsl/plugins-blocks/` and generated sources under `build/<generator>/…/src/` as output. Direct `build/src/` files and `build/build.gradle.kts` still count as inputs. So do hidden files in a `build/<module>/` directory that has committed files. The check skips `.DS_Store` and the initializer's root `.riso-stage-*` directories. Keep custom source directories and other build inputs in version control.
 
-The starter allows the launcher, AndroidX's DUMP-protected profile receiver and the package-specific AndroidX receiver permission. Changes to the release policy should accompany a documented need for any new permission, export or service.
+The check allows the launcher, AndroidX's DUMP-protected profile receiver, the package-specific AndroidX receiver permission and the exact list of permissions in `scripts/android.py`. Changes to the release policy should accompany a documented need for any new permission, export or service.
 
 ## Sign locally
 

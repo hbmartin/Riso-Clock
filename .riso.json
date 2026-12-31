@@ -1,0 +1,7 @@
+{
+  "template": "0.1.0",
+  "schema": 1,
+  "profile": "empty",
+  "name": "Riso Clock",
+  "package": "me.haroldmartin.risoclock"
+}

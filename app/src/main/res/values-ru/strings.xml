@@ -1,0 +1,199 @@
+<resources>
+    <!-- Tabs -->
+    <string name="alarm">Будильник</string>
+    <string name="clock">Часы</string>
+    <string name="world">Мир</string>
+    <string name="timer">Таймер</string>
+    <string name="stopwatch">Секундомер</string>
+
+    <!-- Buttons used on several pages -->
+    <string name="add_cities">Добавить города</string>
+    <string name="allow">Разрешить</string>
+    <string name="cancel">Отмена</string>
+    <string name="change">Изменить</string>
+    <string name="done">Готово</string>
+    <string name="edit">Изменить</string>
+    <string name="now">Сейчас</string>
+    <string name="off">Выкл.</string>
+    <string name="ok">ОК</string>
+    <string name="retry">Повторить</string>
+    <string name="save">Сохранить</string>
+    <string name="settings">Настройки</string>
+    <string name="snooze">Отложить</string>
+    <string name="start">Старт</string>
+    <string name="stop">Стоп</string>
+
+    <!-- Lengths of time, with units as short as the language allows -->
+    <string name="length_hours">%d ч</string>
+    <string name="length_minutes">%d мин</string>
+    <string name="length_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="length_seconds">%d с</string>
+    <string name="hours_short">ч</string>
+    <string name="minutes_short">м</string>
+    <string name="seconds_short">с</string>
+
+    <!-- Days -->
+    <string name="today">Сегодня</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="yesterday">Вчера</string>
+
+    <!-- Clock -->
+    <string name="faces">Циферблат</string>
+    <string name="face_digits">Крупные цифры</string>
+    <string name="face_dial">Стрелки</string>
+    <string name="face_plate">Табличка с датой</string>
+    <string name="face_words">Словами</string>
+    <string name="full_screen">Полный экран</string>
+    <string name="leave_full_screen">Выйти из полного экрана</string>
+    <string name="week_number">Неделя %d</string>
+    <string name="day_number">День %d</string>
+    <plurals name="days_left">
+        <item quantity="one">Остался %d день</item>
+        <item quantity="few">Осталось %d дня</item>
+        <item quantity="many">Осталось %d дней</item>
+        <item quantity="other">Осталось %d дня</item>
+    </plurals>
+
+    <!-- World -->
+    <string name="here">Здесь</string>
+    <string name="home">Дом</string>
+    <string name="choose_here">Ваш город</string>
+    <string name="same_time">То же время</string>
+    <string name="no_cities">Городов пока нет</string>
+    <string name="no_cities_hint">Добавьте места, куда вы ездите, и смотрите их день рядом со своим.</string>
+    <string name="search_cities">Поиск городов</string>
+    <string name="no_city_found">Город не найден</string>
+    <string name="move_up">%s: выше</string>
+    <string name="move_down">%s: ниже</string>
+    <string name="remove">%s: убрать</string>
+    <!-- The first value is a length such as "1 h", the second a day such as "Sun 29 Mar". -->
+    <string name="clocks_forward">Часы переводят на %1$s вперёд: %2$s</string>
+    <string name="clocks_back">Часы переводят на %1$s назад: %2$s</string>
+    <!-- Both values are times. -->
+    <string name="sun_times">Восход %1$s, закат %2$s</string>
+    <string name="sun_stays_up">Солнце не заходит весь день</string>
+    <string name="sun_stays_down">Солнце не восходит весь день</string>
+    <string name="hour_earlier">На час раньше</string>
+    <string name="hour_later">На час позже</string>
+
+    <!-- Alarms -->
+    <string name="add_alarm">Добавить будильник</string>
+    <string name="new_alarm">Новый будильник</string>
+    <string name="edit_alarm">Будильник</string>
+    <string name="delete_alarm">Удалить будильник</string>
+    <string name="alarm_deleted">Будильник на %s удалён</string>
+    <string name="alarm_at">Будильник на %s</string>
+    <string name="no_alarms">Будильников пока нет</string>
+    <string name="choose_alarm">Выберите будильник, чтобы изменить его.</string>
+    <string name="once">Один раз</string>
+    <string name="every_day">Каждый день</string>
+    <string name="weekdays">По будням</string>
+    <string name="weekends">По выходным</string>
+    <!-- The value is a city whose clock the alarm follows. -->
+    <string name="in_city">время: %s</string>
+    <string name="snoozed_until">Отложен до %s</string>
+    <!-- The value is a day such as "Tomorrow" or "Mon 4 Jan". -->
+    <string name="skip_next">Пропустить следующий · %s</string>
+    <string name="skipping">Пропуск: %s</string>
+    <string name="undo_skip">Не пропускать</string>
+    <string name="repeat">Повтор</string>
+    <string name="date">Дата</string>
+    <string name="label">Название</string>
+    <string name="sound">Звук</string>
+    <string name="sound_default">Сигнал устройства</string>
+    <string name="sound_silent">Без звука</string>
+    <string name="sound_bundled">Riso Clock</string>
+    <string name="add_file">Добавить файл</string>
+    <string name="cannot_read_sound">Не удаётся прочитать этот файл.</string>
+    <string name="fade_in">Нарастание громкости</string>
+    <string name="vibrate">Вибрация</string>
+    <string name="snooze_length">Откладывать на</string>
+    <string name="follows_clock">По времени города</string>
+    <string name="this_device">Это устройство</string>
+    <string name="follow_this_device">По времени устройства</string>
+    <string name="lost_alarms">Сохранённые будильники и таймеры были повреждены. Копия сохранена, но их нужно поставить заново.</string>
+    <string name="cannot_read_alarms">Не удаётся прочитать будильники и таймеры.</string>
+    <string name="cannot_save_alarms">Не удаётся сохранить последнее изменение. Возможно, память заполнена.</string>
+
+    <!-- Ringing -->
+    <string name="hold_to_stop">Удерживайте, чтобы остановить</string>
+    <string name="timer_done">Время вышло</string>
+    <string name="missed_alarm">Пропущенный будильник</string>
+    <string name="ends_at">До %s</string>
+    <string name="ended_at">Закончился в %s</string>
+    <string name="channel_ringing">Звонящие будильники и таймеры</string>
+    <string name="channel_backup">Резервный сигнал будильника</string>
+    <string name="channel_missed">Пропущенные будильники и таймеры</string>
+    <string name="channel_status">Идущие таймеры и отложенные будильники</string>
+
+    <!-- Permissions -->
+    <string name="permissions">Разрешения</string>
+    <string name="access_title">Прежде чем начать</string>
+    <string name="access_intro">Будильникам и таймерам нужны эти разрешения, чтобы разбудить вас, даже когда устройство спит.</string>
+    <string name="access_warning">Будильники могут не прозвонить. Не хватает разрешений.</string>
+    <string name="access_boox">На устройстве Boox также отключите заморозку Riso Clock в настройках приложений.</string>
+    <string name="fix">Исправить</string>
+    <string name="need_exact_time">Точное время</string>
+    <string name="need_exact_time_why">Звонит в заданную минуту, а не когда-нибудь позже.</string>
+    <string name="need_notifications">Уведомления</string>
+    <string name="need_notifications_why">Показывают кнопки «Отложить» и «Стоп» и сообщают о пропущенных будильниках.</string>
+    <string name="need_full_screen">Полный экран</string>
+    <string name="need_full_screen_why">Показывает звонящий будильник поверх экрана блокировки.</string>
+    <string name="need_battery">Батарея без ограничений</string>
+    <string name="need_battery_why">Не даёт устройству остановить приложение за ночь.</string>
+
+    <!-- Timers -->
+    <string name="add_timer">Добавить таймер</string>
+    <string name="delete_timer">Удалить таймер</string>
+    <string name="add_label">Назвать</string>
+    <string name="add_minute">+1 мин</string>
+    <string name="erase">Стереть</string>
+    <string name="pause">Пауза</string>
+    <string name="reset">Сброс</string>
+
+    <!-- Stopwatch -->
+    <string name="lap">Круг</string>
+    <string name="lap_number">Круг %d</string>
+    <string name="share">Поделиться</string>
+    <string name="share_total">Всего: %s</string>
+    <!-- Lap number, its length, and the total at its end. -->
+    <string name="share_lap">Круг %1$d: %2$s (%3$s)</string>
+
+    <!-- Settings -->
+    <string name="theme">Тема</string>
+    <string name="system">Системная</string>
+    <string name="paper">Бумага</string>
+    <string name="ink">Чернила</string>
+    <string name="band">Узор сверху</string>
+    <string name="band_dials">Дуги циферблата</string>
+    <string name="band_ruler">Минутная линейка</string>
+    <string name="band_sun_moon">Солнце и луна</string>
+    <string name="band_daylight">Световой день</string>
+    <string name="band_none">Нет</string>
+    <string name="hardware_paging">Листать кнопками</string>
+    <string name="paging_hint">Листайте страницы кнопками громкости или листания. В начале и в конце кнопки громкости, которым некуда листать, меняют громкость.</string>
+    <string name="alarms_and_timers">Будильники и таймеры</string>
+    <string name="side_buttons">Боковые кнопки во время звонка</string>
+    <string name="side_snooze">Отложить будильник</string>
+    <string name="side_stop">Остановить будильник</string>
+    <string name="side_volume">Изменить громкость</string>
+    <string name="silence_after">Перестать звонить через</string>
+    <string name="new_alarms_start_with">Для новых будильников</string>
+    <string name="timer_sound">Звук таймера</string>
+    <string name="read_error">Не удалось загрузить настройки. Используются стандартные.</string>
+    <string name="write_error">Не удалось сохранить настройки. Повторите или измените любую настройку, чтобы сохранить всё.</string>
+
+    <!-- About -->
+    <string name="about">Сведения</string>
+    <string name="about_app">О приложении</string>
+    <string name="about_text">Будильник, часы, мировое время, таймер и секундомер для экранов e-ink. Работает без сети и ничего не собирает.</string>
+    <string name="version">Версия %s</string>
+    <string name="credits">Благодарности</string>
+    <string name="credit_lheure">Внешний вид, значки и названия городов взяты из L’Heure (автор Jules), основанной на часах LineageOS и Android Open Source Project. Это неофициальное приложение. LineageOS Project и Google не поддерживают и не одобряют его.</string>
+    <string name="credit_data">Координаты городов и часовые пояса взяты из базы tz и Natural Earth, обе в общественном достоянии.</string>
+    <string name="licenses">Лицензии</string>
+    <string name="notices">Уведомления об авторах</string>
+    <string name="covers_app">Riso Clock</string>
+    <string name="covers_apache">Части L’Heure, библиотеки Android</string>
+    <string name="covers_font">Source Serif 4</string>
+</resources>

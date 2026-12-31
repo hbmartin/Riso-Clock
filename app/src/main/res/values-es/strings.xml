@@ -1,0 +1,198 @@
+<resources>
+    <!-- Tabs -->
+    <string name="alarm">Alarma</string>
+    <string name="clock">Reloj</string>
+    <string name="world">Mundo</string>
+    <string name="timer">Temporizador</string>
+    <string name="stopwatch">Cronómetro</string>
+
+    <!-- Buttons used on several pages -->
+    <string name="add_cities">Añadir ciudades</string>
+    <string name="allow">Permitir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="change">Cambiar</string>
+    <string name="done">Listo</string>
+    <string name="edit">Editar</string>
+    <string name="now">Ahora</string>
+    <string name="off">No</string>
+    <string name="ok">Aceptar</string>
+    <string name="retry">Reintentar</string>
+    <string name="save">Guardar</string>
+    <string name="settings">Ajustes</string>
+    <string name="snooze">Posponer</string>
+    <string name="start">Iniciar</string>
+    <string name="stop">Parar</string>
+
+    <!-- Lengths of time, with units as short as the language allows -->
+    <string name="length_hours">%d h</string>
+    <string name="length_minutes">%d min</string>
+    <string name="length_hours_minutes">%1$d h %2$d min</string>
+    <string name="length_seconds">%d s</string>
+    <string name="hours_short">h</string>
+    <string name="minutes_short">m</string>
+    <string name="seconds_short">s</string>
+
+    <!-- Days -->
+    <string name="today">Hoy</string>
+    <string name="tomorrow">Mañana</string>
+    <string name="yesterday">Ayer</string>
+
+    <!-- Clock -->
+    <string name="faces">Esfera</string>
+    <string name="face_digits">Cifras grandes</string>
+    <string name="face_dial">Agujas</string>
+    <string name="face_plate">Placa de fecha</string>
+    <string name="face_words">En palabras</string>
+    <string name="full_screen">Pantalla completa</string>
+    <string name="leave_full_screen">Salir de pantalla completa</string>
+    <string name="week_number">Semana %d</string>
+    <string name="day_number">Día %d</string>
+    <plurals name="days_left">
+        <item quantity="one">Queda %d día</item>
+        <item quantity="many">Quedan %d días</item>
+        <item quantity="other">Quedan %d días</item>
+    </plurals>
+
+    <!-- World -->
+    <string name="here">Aquí</string>
+    <string name="home">Casa</string>
+    <string name="choose_here">Tu ciudad</string>
+    <string name="same_time">Misma hora</string>
+    <string name="no_cities">Aún no hay ciudades</string>
+    <string name="no_cities_hint">Añade los lugares a los que viajas y mira su día junto al tuyo.</string>
+    <string name="search_cities">Buscar ciudades</string>
+    <string name="no_city_found">No se encontró ninguna ciudad</string>
+    <string name="move_up">Subir %s</string>
+    <string name="move_down">Bajar %s</string>
+    <string name="remove">Quitar %s</string>
+    <!-- The first value is a length such as "1 h", the second a day such as "Sun 29 Mar". -->
+    <string name="clocks_forward">Los relojes se adelantan %1$s: %2$s</string>
+    <string name="clocks_back">Los relojes se atrasan %1$s: %2$s</string>
+    <!-- Both values are times. -->
+    <string name="sun_times">Salida del sol %1$s, puesta %2$s</string>
+    <string name="sun_stays_up">El sol no se pone en todo el día</string>
+    <string name="sun_stays_down">El sol no sale en todo el día</string>
+    <string name="hour_earlier">Una hora antes</string>
+    <string name="hour_later">Una hora después</string>
+
+    <!-- Alarms -->
+    <string name="add_alarm">Añadir alarma</string>
+    <string name="new_alarm">Nueva alarma</string>
+    <string name="edit_alarm">Editar alarma</string>
+    <string name="delete_alarm">Eliminar alarma</string>
+    <string name="alarm_deleted">Alarma de las %s eliminada</string>
+    <string name="alarm_at">Alarma a las %s</string>
+    <string name="no_alarms">Aún no hay alarmas</string>
+    <string name="choose_alarm">Elige una alarma para cambiarla.</string>
+    <string name="once">Una vez</string>
+    <string name="every_day">Todos los días</string>
+    <string name="weekdays">Entre semana</string>
+    <string name="weekends">Fines de semana</string>
+    <!-- The value is a city whose clock the alarm follows. -->
+    <string name="in_city">hora de %s</string>
+    <string name="snoozed_until">Pospuesta hasta las %s</string>
+    <!-- The value is a day such as "Tomorrow" or "Mon 4 Jan". -->
+    <string name="skip_next">Omitir la próxima · %s</string>
+    <string name="skipping">Se omite: %s</string>
+    <string name="undo_skip">No omitir</string>
+    <string name="repeat">Repetir</string>
+    <string name="date">Fecha</string>
+    <string name="label">Nombre</string>
+    <string name="sound">Sonido</string>
+    <string name="sound_default">Sonido de alarma del dispositivo</string>
+    <string name="sound_silent">Sin sonido</string>
+    <string name="sound_bundled">Riso Clock</string>
+    <string name="add_file">Añadir archivo</string>
+    <string name="cannot_read_sound">No se puede leer este archivo.</string>
+    <string name="fade_in">Volumen gradual</string>
+    <string name="vibrate">Vibrar</string>
+    <string name="snooze_length">Tiempo de posposición</string>
+    <string name="follows_clock">Sigue la hora de</string>
+    <string name="this_device">Este dispositivo</string>
+    <string name="follow_this_device">Seguir este dispositivo</string>
+    <string name="lost_alarms">Las alarmas y los temporizadores guardados estaban dañados. Se conservó una copia, pero tienes que volver a ponerlos.</string>
+    <string name="cannot_read_alarms">No se pueden leer las alarmas ni los temporizadores.</string>
+    <string name="cannot_save_alarms">No se puede guardar el último cambio. ¿Está lleno el almacenamiento?</string>
+
+    <!-- Ringing -->
+    <string name="hold_to_stop">Mantén pulsado para parar</string>
+    <string name="timer_done">Se acabó el tiempo</string>
+    <string name="missed_alarm">Alarma perdida</string>
+    <string name="ends_at">Termina %s</string>
+    <string name="ended_at">Terminó a las %s</string>
+    <string name="channel_ringing">Alarmas y temporizadores que suenan</string>
+    <string name="channel_backup">Sonido de alarma de reserva</string>
+    <string name="channel_missed">Alarmas y temporizadores perdidos</string>
+    <string name="channel_status">Temporizadores en marcha y alarmas pospuestas</string>
+
+    <!-- Permissions -->
+    <string name="permissions">Permisos</string>
+    <string name="access_title">Antes de empezar</string>
+    <string name="access_intro">Las alarmas y los temporizadores necesitan estos permisos para despertarte aunque el dispositivo esté en reposo.</string>
+    <string name="access_warning">Puede que las alarmas no suenen. Faltan permisos.</string>
+    <string name="access_boox">En un dispositivo Boox, desactiva también la congelación de Riso Clock en los ajustes de aplicaciones.</string>
+    <string name="fix">Arreglar</string>
+    <string name="need_exact_time">Hora exacta</string>
+    <string name="need_exact_time_why">Suena en el minuto que pones, no un rato después.</string>
+    <string name="need_notifications">Notificaciones</string>
+    <string name="need_notifications_why">Muestra los botones para posponer y parar, y avisa de las alarmas perdidas.</string>
+    <string name="need_full_screen">Pantalla completa</string>
+    <string name="need_full_screen_why">Muestra la alarma que suena sobre la pantalla de bloqueo.</string>
+    <string name="need_battery">Batería sin límites</string>
+    <string name="need_battery_why">Evita que el dispositivo cierre la aplicación por la noche.</string>
+
+    <!-- Timers -->
+    <string name="add_timer">Añadir temporizador</string>
+    <string name="delete_timer">Eliminar temporizador</string>
+    <string name="add_label">Poner nombre</string>
+    <string name="add_minute">+1 min</string>
+    <string name="erase">Borrar</string>
+    <string name="pause">Pausa</string>
+    <string name="reset">Restablecer</string>
+
+    <!-- Stopwatch -->
+    <string name="lap">Vuelta</string>
+    <string name="lap_number">Vuelta %d</string>
+    <string name="share">Compartir</string>
+    <string name="share_total">Total: %s</string>
+    <!-- Lap number, its length, and the total at its end. -->
+    <string name="share_lap">Vuelta %1$d: %2$s (%3$s)</string>
+
+    <!-- Settings -->
+    <string name="theme">Tema</string>
+    <string name="system">Sistema</string>
+    <string name="paper">Papel</string>
+    <string name="ink">Tinta</string>
+    <string name="band">Motivo superior</string>
+    <string name="band_dials">Arcos de esfera</string>
+    <string name="band_ruler">Regla de minutos</string>
+    <string name="band_sun_moon">Sol y luna</string>
+    <string name="band_daylight">Luz de hoy</string>
+    <string name="band_none">Ninguno</string>
+    <string name="hardware_paging">Páginas con los botones</string>
+    <string name="paging_hint">Pasa las páginas con los botones de volumen o de página. Al principio y al final, los botones de volumen que no pueden pasar página ajustan el volumen.</string>
+    <string name="alarms_and_timers">Alarmas y temporizadores</string>
+    <string name="side_buttons">Botones laterales mientras suena</string>
+    <string name="side_snooze">Posponer la alarma</string>
+    <string name="side_stop">Parar la alarma</string>
+    <string name="side_volume">Cambiar el volumen</string>
+    <string name="silence_after">Dejar de sonar tras</string>
+    <string name="new_alarms_start_with">Las alarmas nuevas empiezan con</string>
+    <string name="timer_sound">Sonido del temporizador</string>
+    <string name="read_error">No se pudieron cargar los ajustes. Se usan los predeterminados.</string>
+    <string name="write_error">No se pudieron guardar los ajustes. Reintenta o cambia un ajuste para guardar todo lo pendiente.</string>
+
+    <!-- About -->
+    <string name="about">Información</string>
+    <string name="about_app">Acerca de esta aplicación</string>
+    <string name="about_text">Alarma, reloj, reloj mundial, temporizador y cronómetro para pantallas de tinta electrónica. Funciona sin conexión y no recopila nada.</string>
+    <string name="version">Versión %s</string>
+    <string name="credits">Créditos</string>
+    <string name="credit_lheure">El aspecto, los iconos y los nombres de las ciudades vienen de L’Heure, de Jules, basada en el reloj de LineageOS y del Android Open Source Project. Esta aplicación no es oficial. LineageOS Project y Google no la respaldan ni la recomiendan.</string>
+    <string name="credit_data">La posición de las ciudades y las zonas horarias vienen de la base de datos tz y de Natural Earth, ambas de dominio público.</string>
+    <string name="licenses">Licencias</string>
+    <string name="notices">Avisos</string>
+    <string name="covers_app">Riso Clock</string>
+    <string name="covers_apache">Partes de L’Heure, bibliotecas de Android</string>
+    <string name="covers_font">Source Serif 4</string>
+</resources>

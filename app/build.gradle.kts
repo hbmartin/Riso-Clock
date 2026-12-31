@@ -1,8 +1,10 @@
+import com.android.compose.screenshot.tasks.PreviewScreenshotValidationTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.detekt)
     alias(libs.plugins.screenshot)
 }
@@ -11,7 +13,7 @@ android {
     experimentalProperties["android.experimental.enableScreenshotTest"] = true
     lint.warningsAsErrors = true
     testOptions.unitTests.isIncludeAndroidResources = true
-    namespace = "me.haroldmartin.einkapp"
+    namespace = "me.haroldmartin.risoclock"
     // Compose 1.13.1's AARs require compileSdk 37.1 or later.
     compileSdk {
         version = release(37) {
@@ -20,7 +22,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "me.haroldmartin.einkapp"
+        applicationId = "me.haroldmartin.risoclock"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
@@ -53,6 +55,9 @@ android {
     }
 }
 
+// Intel and Apple processors round the edges of curves differently: up to 30 faint pixels of a phone's 1.7 million.
+tasks.withType<PreviewScreenshotValidationTask>().configureEach { testEngineInput.threshold = 0.00003f }
+
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_21
@@ -62,8 +67,12 @@ kotlin {
 dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.compose)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.lifecycle.service)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.datastore)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.riso.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.foundation)

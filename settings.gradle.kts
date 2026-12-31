@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "eink-app-template"
+rootProject.name = "riso-clock"
 include(":app")

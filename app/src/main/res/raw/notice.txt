@@ -1,0 +1,17 @@
+Riso Clock
+Copyright 2026 Harold Martin
+
+Riso Clock is licensed under the GNU General Public License, version 3.
+
+It is an unofficial app. It is not affiliated with, or endorsed by, the authors of L'Heure, The LineageOS Project or Google.
+
+It includes parts of L'Heure (Copyright 2026 The Encre authors), licensed under the Apache License, Version 2.0:
+- the line icons and the analog dial, redrawn as Android vectors and Compose drawings;
+- the names of the cities in six languages, with their time zones moved to a table of their own;
+- the fallback alarm sound and the timer sound, unchanged and under other file names.
+
+L'Heure is itself an unofficial fork of LineageOS DeskClock (https://github.com/LineageOS/android_packages_apps_DeskClock), Copyright The Android Open Source Project and The LineageOS Project, licensed under the Apache License, Version 2.0. The two sounds come from The Android Open Source Project.
+
+It includes Source Serif 4, Copyright 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source', licensed under the SIL Open Font License, Version 1.1.
+
+The positions of cities and the time zones come from the tz database and Natural Earth, both in the public domain.

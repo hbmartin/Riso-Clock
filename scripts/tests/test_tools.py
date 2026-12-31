@@ -51,6 +51,19 @@ class ToolsTest(unittest.TestCase):
         self.assertCountEqual(ignored, ['GradleDependency', 'AndroidGradlePluginVersion'])
         self.assertIn('lint.warningsAsErrors = true', (android.ROOT / 'app/build.gradle.kts').read_text())
 
+    def test_release_permissions_match_the_allowlist_exactly(self):
+        app = 'com.example.clock'
+        names = [*sorted(android.PERMISSIONS), app + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION']
+        lines = [f"uses-permission: name='{name}'" for name in names]
+        lines[0] += " maxSdkVersion='32'"
+        android.check_permissions(app, '\n'.join(lines))
+        for extra in ("uses-permission: name='android.permission.INTERNET'",
+                      "uses-permission-sdk-23: name='android.permission.CAMERA'"):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, 'Unexpected permissions'):
+                android.check_permissions(app, '\n'.join([*lines, extra]))
+        with self.assertRaisesRegex(ValueError, 'Missing permissions'):
+            android.check_permissions(app, '\n'.join(lines[1:]))
+
     def test_backup_and_transfer_exclude_every_storage_domain(self):
         main = android.ROOT / 'app/src/main'
         app = ET.parse(main / 'AndroidManifest.xml').find('application')

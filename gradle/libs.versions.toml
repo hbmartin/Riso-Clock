@@ -12,6 +12,7 @@ hbmartinRules = "2.0.0-beta.3"
 composeRules = "0.7.0"
 riso = "0.6.0"
 datastore = "1.3.0"
+serialization = "1.13.0"
 
 [libraries]
 androidx-core = { module = "androidx.core:core-ktx", version = "1.20.0" }
@@ -22,9 +23,12 @@ androidx-test-runner = { module = "androidx.test:runner", version = "1.7.0" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
 screenshot-validation = { module = "com.android.tools.screenshot:screenshot-validation-api", version = "0.0.1-alpha18" }
 androidx-lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-datastore = { module = "androidx.datastore:datastore", version.ref = "datastore" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -41,6 +45,7 @@ detekt-compose = { group = "io.nlopez.compose.rules", name = "detekt", version.r
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 updatesCheck = { id = "io.github.ben-manes.versions", version.ref = "updatesCheck" }

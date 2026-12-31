@@ -1,21 +1,5 @@
 # Riso Template
 
-<!-- begin template setup -->
-
-## Set up a new app
-
-- Initialize only a checkout generated from the template. Keep the `hbmartin/Riso-Template` source checkout available for template maintenance. If `.riso.json` exists, use the existing app identity and skip initialization. If `.riso-init` exists, follow the [README recovery instructions](README.md) before retrying.
-- Use the app name and package the user provided. Ask for any missing identity value before initializing. Use a unique package based on a domain the user controls. From the repository root, set `app_name` and `app_package` to those values and run the preview first. Apply the setup only if the preview succeeds and shows the intended identity.
-
-  ```sh
-  ./scripts/init-project.sh --name "$app_name" --package "$app_package" --dry-run
-  ./scripts/init-project.sh --name "$app_name" --package "$app_package"
-  ```
-
-- Run `./scripts/verify.sh --quick` after initialization.
-
-<!-- end template setup -->
-
 ## Understand the feature
 
 Interview the user before implementing a new feature or a meaningful change to how the app works. Ask one focused product question at a time and wait for their answer. Build on what they already told you. Find out who will use the feature, what they want to accomplish, what should happen as they use it, and how they will know it works. Focus on choices that affect the user's experience.
