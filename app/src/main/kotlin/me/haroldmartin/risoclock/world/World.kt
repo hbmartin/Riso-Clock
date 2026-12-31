@@ -45,7 +45,7 @@ internal data class World(val day: StripDay, val shown: Instant, val rows: List<
 private const val SECONDS_PER_MINUTE = 60
 
 internal fun Settings.hereIn(cities: Cities, zone: ZoneId): City =
-    cities.find(hereByZone[zone.id]) ?: cities.mainOf(zone)
+    cities.find(hereByZone[zone.id])?.takeIf { it.inZone(zone) } ?: cities.mainOf(zone)
 
 /** Everything the World page shows at [shown], or at [now] when that is null or belongs to a day that is over. */
 internal fun Settings.world(cities: Cities, now: ZonedDateTime, shown: Instant?): World {
@@ -56,7 +56,7 @@ internal fun Settings.world(cities: Cities, now: ZonedDateTime, shown: Instant?)
         end = today.plusDays(1).atStartOfDay(now.zone).toInstant(),
     )
     val moment = shown?.takeIf { it in day.start..day.end } ?: now.toInstant()
-    val away = home?.let(cities::resolve)?.takeIf { it.zone.rules.getOffset(now.toInstant()) != now.offset }
+    val away = home?.let(cities::resolve)?.takeUnless { it.inZone(now.zone) }
     val others = this.cities.mapNotNull(cities::find).map { city -> city to Standing.Other }
     val listed = listOfNotNull(away?.let { it to Standing.Home }) + others
     val rows = listed.map { (city, standing) ->
@@ -80,18 +80,20 @@ private fun rowOf(city: City, standing: Standing, local: ZonedDateTime, here: Zo
         ?.takeIf { it.instant <= local.toInstant().plus(NOTICE_DAYS, ChronoUnit.DAYS) },
 )
 
-/** The whole hour on [city]'s clock that is nearest to [time] and still in this day at Here. */
-internal fun StripDay.nearestHour(time: Instant, city: ZoneId): Instant {
-    val inDay = time.coerceIn(minimumValue = start, maximumValue = end)
-    val hour = (inDay + Duration.ofMinutes(HALF_HOUR)).atZone(city).truncatedTo(ChronoUnit.HOURS).toInstant()
-    return when {
-        hour < start -> hour + Duration.ofHours(1)
-        hour > end -> hour - Duration.ofHours(1)
-        else -> hour
-    }
+/** Every actual local hour in the shared day, including both occurrences of a repeated hour. */
+internal fun StripDay.hoursIn(city: ZoneId): List<Instant> {
+    val first = start.atZone(city).toLocalDateTime().truncatedTo(ChronoUnit.HOURS)
+    val last = end.atZone(city).toLocalDateTime()
+    return generateSequence(first) { it.plusHours(1) }.takeWhile { it <= last }
+        .flatMap { local -> city.rules.getValidOffsets(local).map { offset -> local.toInstant(offset) } }
+        .filter { it in start..end }
+        .sorted()
+        .toList()
 }
 
-private const val HALF_HOUR = 30L
+internal fun List<Instant>.nearestHour(time: Instant): Instant = minByOrNull {
+    Duration.between(time, it).abs()
+} ?: time
 
 /** The dark part of the day over a place, for the band. The time moves on every quarter of an hour. */
 internal fun daySharesOf(place: Place?, now: ZonedDateTime): DayShares {

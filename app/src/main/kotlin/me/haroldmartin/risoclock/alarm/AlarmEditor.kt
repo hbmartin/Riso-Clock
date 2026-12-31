@@ -40,6 +40,7 @@ import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.schedule.Alarm
 import me.haroldmartin.risoclock.schedule.time
 import me.haroldmartin.risoclock.schedule.withUpcomingDate
+import me.haroldmartin.risoclock.schedule.zoneOr
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -49,6 +50,8 @@ internal const val SNOOZE_STEP = 5
 internal val snoozeRange = SNOOZE_STEP..60
 
 internal interface EditorActions {
+    val isReady: Boolean
+
     fun change(alarm: Alarm)
 
     fun save()
@@ -101,7 +104,11 @@ private fun ColumnScope.Form(draft: Alarm, cityName: String?, page: PageContext,
     )
     SoundChoices(draft = draft, actions = actions)
     CityRow(draft = draft, cityName = cityName, actions = actions)
-    if (draft.id != 0) RisoButton(onClick = actions::delete) { Text(stringResource(R.string.delete_alarm)) }
+    if (draft.id != 0) {
+        RisoButton(onClick = actions::delete, enabled = actions.isReady) {
+            Text(stringResource(R.string.delete_alarm))
+        }
+    }
 }
 
 @Composable
@@ -118,7 +125,7 @@ private fun EditorHeader(isNew: Boolean, actions: EditorActions) {
             style = RisoTheme.typography.title,
         )
         RisoButton(onClick = actions::cancel) { Text(stringResource(R.string.cancel)) }
-        RisoButton(onClick = actions::save, emphasis = RisoButtonEmphasis.Strong) {
+        RisoButton(onClick = actions::save, enabled = actions.isReady, emphasis = RisoButtonEmphasis.Strong) {
             Text(stringResource(R.string.save))
         }
     }
@@ -148,9 +155,12 @@ private fun Weekdays(draft: Alarm, text: TimeText, onChange: (Alarm) -> Unit) {
 
 @Composable
 private fun DateRow(draft: Alarm, page: PageContext, onChange: (Alarm) -> Unit) {
-    val (now, text, paging) = page
+    val (device, text, paging) = page
+    val now = device.withZoneSameInstant(draft.zoneOr(device.zone))
     var isPicking by rememberSaveable { mutableStateOf(false) }
-    val date = draft.withUpcomingDate(now.toMoment()).date?.let(LocalDate::ofEpochDay) ?: now.toLocalDate()
+    val scheduled = draft.date?.let(LocalDate::ofEpochDay)
+    val upcoming = draft.withUpcomingDate(now.toMoment()).date?.let(LocalDate::ofEpochDay) ?: now.toLocalDate()
+    val date = scheduled ?: upcoming
     RisoValueRow(
         label = stringResource(R.string.date),
         value = dayName(day = date, now = now, text = text),
@@ -162,7 +172,7 @@ private fun DateRow(draft: Alarm, page: PageContext, onChange: (Alarm) -> Unit) 
             title = stringResource(R.string.date),
             primaryPane = {
                 RisoDatePicker(
-                    date = date,
+                    date = date.coerceAtLeast(now.toLocalDate()),
                     onDateChange = { day ->
                         onChange(draft.copy(date = day.toEpochDay()))
                         isPicking = false

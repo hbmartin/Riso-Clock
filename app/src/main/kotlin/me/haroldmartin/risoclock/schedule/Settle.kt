@@ -14,18 +14,37 @@ private const val MISSED_KEPT = 5
  * it twice changes nothing, so it runs before and after every change, and whenever the device starts or its clock or
  * time zone changes.
  */
-internal fun Schedule.settled(now: Moment): Schedule = withTimersSettled(now).withRingsSettled(now).withDueAlarms(now)
+internal fun Schedule.settled(now: Moment): Schedule =
+    copy(timers = timers.map { it.settled(now) }, stopwatch = stopwatch.settled(now))
+        .withRingsSettled(now)
+        .withDueAlarms(now)
 
-private fun Schedule.withTimersSettled(now: Moment) = copy(timers = timers.map { it.settled(now) })
-
-private fun Timer.settled(now: Moment): Timer {
-    val end = when (state) {
+private val Timer.deadline: Stamp?
+    get() = when (state) {
         is TimerState.Running -> state.end
         is TimerState.Ringing -> state.end
         is TimerState.Paused, is TimerState.Unanswered -> null
-    }?.rebased(now)
+    }
+
+private val Ring.deadline: Stamp
+    get() = when (state) {
+        is Ringing -> state.since
+        is Snoozed -> state.until
+    }
+
+// Leave earlier boots' stamps in storage. Do not announce them or schedule wake-ups against an unset clock.
+internal fun Schedule.available(now: Moment): Schedule = if (now.isClockSet) {
+    this
+} else {
+    copy(
+        timers = timers.filter { it.deadline?.isUsable(now) != false },
+        rings = rings.filter { it.deadline.isUsable(now) },
+    )
+}
+
+private fun Timer.settled(now: Moment): Timer {
+    val end = deadline?.takeIf { it.isUsable(now) }?.rebased(now) ?: return this
     return when {
-        end == null -> this
         !end.hasPassed(now) -> copy(state = TimerState.Running(end))
         -end.millisFrom(now) < now.silence.toMillis() -> copy(state = TimerState.Ringing(end))
         else -> copy(state = TimerState.Unanswered(end.wall))
@@ -33,24 +52,20 @@ private fun Timer.settled(now: Moment): Timer {
 }
 
 private fun Schedule.withRingsSettled(now: Moment): Schedule {
-    val current = rings.map { ring -> ring.settled(now) }
+    val current = rings.map { it.settled(now) }
     val (silenced, active) = current.partition { it.hasRungOut(now) }
     return copy(rings = active).unanswered(silenced)
 }
 
-private fun Ring.settled(now: Moment): Ring = when (state) {
-    is Ringing -> {
-        copy(state = Ringing(state.since.rebased(now)))
-    }
-
-    is Snoozed -> {
-        val until = state.until.rebased(now)
-        copy(state = if (until.hasPassed(now)) Ringing(until) else Snoozed(until))
-    }
+private fun Ring.settled(now: Moment): Ring {
+    if (!deadline.isUsable(now)) return this
+    val stamp = deadline.rebased(now)
+    val next = if (state is Snoozed && !stamp.hasPassed(now)) Snoozed(stamp) else Ringing(stamp)
+    return copy(state = next)
 }
 
 private fun Ring.hasRungOut(now: Moment): Boolean =
-    state is Ringing && -state.since.millisFrom(now) >= now.silence.toMillis()
+    state is Ringing && state.since.isUsable(now) && -state.since.millisFrom(now) >= now.silence.toMillis()
 
 // A one-time alarm is over once it has been stopped or missed.
 private fun Schedule.unanswered(over: List<Ring>): Schedule {
@@ -77,14 +92,17 @@ private fun Alarm.withPlausibleHistory(now: Moment): Alarm {
     return if (isAhead) copy(handled = now.wall.toEpochMilli()) else this
 }
 
-private fun Schedule.ringing(alarm: Alarm, due: Instant, now: Moment): Schedule {
-    val stillSkipped = alarm.skipped?.takeIf { it > alarm.dayOf(due, now) }
-    val answered = alarm.copy(handled = due.toEpochMilli(), skipped = stillSkipped)
-    val ring = Ring(alarmId = alarm.id, due = due.toEpochMilli(), state = Ringing(now.stamp()))
+private fun Schedule.ringing(alarm: Alarm, due: Occurrence, now: Moment): Schedule {
+    val lateBy = Duration.between(due.instant, now.wall)
+    val stillSkipped = alarm.skipped?.takeIf { it > due.day.toEpochDay() }
+    val answered = alarm.copy(handled = due.instant.toEpochMilli(), skipped = stillSkipped)
+    val ring = Ring(
+        alarmId = alarm.id,
+        due = due.instant.toEpochMilli(),
+        state = Ringing(now.stamp(-lateBy.toMillis())),
+    )
     val others = rings.filter { it.alarmId != alarm.id }
     val noted = copy(alarms = alarms.map { if (it.id == alarm.id) answered else it }, rings = others)
-    val isLate = Duration.between(due, now.wall) >= now.silence
+    val isLate = lateBy >= now.silence
     return if (isLate) noted.unanswered(listOf(ring)) else noted.copy(rings = others + ring)
 }
-
-private fun Alarm.dayOf(due: Instant, now: Moment): Long = due.atZone(zoneOr(now.zone)).toLocalDate().toEpochDay()

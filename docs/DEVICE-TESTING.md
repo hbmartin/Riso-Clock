@@ -32,12 +32,25 @@ No automated test can show that a device wakes up. Check these on a real BOOX No
 - An alarm rings with the screen off, after an hour without use, and after a restart without unlocking.
 - It rings with each permission refused in turn, and the Alarm page warns about it.
 - Two timers a few minutes apart ring on time after a long sleep.
-- The sound plays with the background audio rules of Android 17 on: `adb shell cmd audio set-enable-hardening true`. The fade-in starts quietly and leaves the device's alarm volume alone.
+- Check [background audio](#android-17-background-audio) under normal and forced policies separately. The fade-in starts quietly and leaves the device’s alarm volume alone.
+- On Android 12 and 12L outside the battery exemption, schedule with exact access, revoke it in Settings and leave the app closed. Check that an inexact wake-up remains in `adb -s SERIAL shell dumpsys alarm`. Record its delay and verify a single alert, or a missed notice if the window has closed. Repeat with access granted throughout.
+- Start holding Stop just before a second timer or alarm rings. Only the earlier group should stop. Then start holding after both are ringing. Both should stop. Try the notification, side buttons and screen reader too. Snooze leaves timers active.
+- With the ringing service unavailable, check that a second timer expiring leaves the backup notification audible. Check again when the service can take over. Confirm a silent alarm does not silence a sounding timer.
+- Let two timers expire one minute apart in extended idle. Confirm both stop at their own deadlines. Check each missed notification can be dismissed independently.
 - A tap snoozes. A short touch on Stop does nothing and a hold of about a second stops it. The ring fills in four steps without ghosting.
 - The page and volume buttons do what Settings says, with the screen on and over the lock screen.
 - An unanswered alarm stops after the time set and leaves a notification. A tap on that opens the app once and the notification stays away.
 - The device's own app freezing does not stop alarms. If it does, note which setting helps, because the Permissions page gives advice about it.
 - Change the clock and the time zone by hand while an alarm is set, an alarm is snoozed and a timer runs.
+
+## Android 17 background audio
+
+Use a disposable API 37 emulator. Save the initial `mHardeningOverride` from `adb -s SERIAL shell dumpsys audio`. Check `adb -s SERIAL shell cmd audio` for the commands this image supports. A successful exit alone does not confirm a mode change.
+
+1. Start with the default policy. On the Android 17 release image, `adb -s SERIAL shell cmd audio clear-hardening` restores it. Verify `mHardeningOverride=0` in the audio dump.
+2. Start a short timer, leave the app and switch off the screen. Test with full-screen access allowed and denied. Check the effective permission in Settings. A package-level denial can be overridden by a UID grant. For the denied case verify the display stays asleep with `adb -s SERIAL shell dumpsys power` and confirm the ringing screen never opened. Record the alarm player’s state, any mute reason and the sound you actually hear. A running service alone cannot confirm sound.
+3. On images listing `set-hardening`, run `adb -s SERIAL shell cmd audio set-hardening 1` and verify `mHardeningOverride=2`. Repeat the test and record this result separately. [Forced enforcement](https://developer.android.com/about/versions/17/changes/bg-audio#testing-changes) removes the usual exact-alarm exemption. Muting here does not establish a failure under default policy.
+4. Restore the initial override and full-screen setting, and verify both. If the shell differs or you cannot verify a mode, record the check as unverified.
 
 ## Manual acceptance
 

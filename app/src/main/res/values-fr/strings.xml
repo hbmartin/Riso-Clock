@@ -111,8 +111,8 @@
     <string name="this_device">Cet appareil</string>
     <string name="follow_this_device">Suivre cet appareil</string>
     <string name="lost_alarms">Les alarmes et minuteurs enregistrés étaient endommagés. Une copie a été gardée, mais il faut les régler à nouveau.</string>
-    <string name="cannot_read_alarms">Les alarmes et minuteurs sont illisibles.</string>
-    <string name="cannot_save_alarms">La dernière modification ne peut pas être enregistrée. Le stockage est-il plein ?</string>
+    <string name="cannot_read_alarms">Impossible de charger les données. Réessayez avant toute modification.</string>
+    <string name="cannot_save_alarms">Modifications actives mais non enregistrées. Un redémarrage de l’appli peut les effacer.</string>
 
     <!-- Ringing -->
     <string name="hold_to_stop">Maintenir pour arrêter</string>

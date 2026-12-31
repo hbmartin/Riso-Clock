@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -12,6 +13,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import me.haroldmartin.riso.RisoBanner
+import me.haroldmartin.riso.RisoButton
+import me.haroldmartin.riso.RisoGlyphKind
 import me.haroldmartin.riso.RisoIconButton
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.RisoTopBar
@@ -30,7 +34,7 @@ import me.haroldmartin.risoclock.look.Page
 import me.haroldmartin.risoclock.look.Shell
 import me.haroldmartin.risoclock.look.TabBar
 import me.haroldmartin.risoclock.ring.AccessPage
-import me.haroldmartin.risoclock.schedule.Schedule
+import me.haroldmartin.risoclock.schedule.StoreProblem
 import me.haroldmartin.risoclock.settings.AboutPage
 import me.haroldmartin.risoclock.settings.SettingsScreen
 import me.haroldmartin.risoclock.settings.Status
@@ -42,6 +46,7 @@ import me.haroldmartin.risoclock.world.PickCityPage
 import me.haroldmartin.risoclock.world.WorldTab
 import me.haroldmartin.risoclock.world.daySharesOf
 import me.haroldmartin.risoclock.world.hereIn
+import me.haroldmartin.risoclock.world.inZone
 
 @Composable
 internal fun App(state: AppState, actions: AppActions) {
@@ -95,8 +100,12 @@ private fun Routes(state: AppState, actions: AppActions) {
     } else {
         Shell(
             band = {
-                val here = settings.hereIn(cities = state.cities, zone = state.now.zone)
-                Band(choice = settings.band, day = daySharesOf(place = here.place, now = state.now))
+                if (route == Route.Main && state.problem != null && tab in scheduleTabs) {
+                    ScheduleWarning(problem = state.problem, onRetry = { actions.change { this } })
+                } else {
+                    val here = settings.hereIn(cities = state.cities, zone = state.now.zone)
+                    Band(choice = settings.band, day = daySharesOf(place = here.place, now = state.now))
+                }
             },
             tabs = {
                 if (route == Route.Main) {
@@ -119,9 +128,21 @@ private fun Routes(state: AppState, actions: AppActions) {
     }
 }
 
+private val scheduleTabs = setOf(Tab.Alarm, Tab.Timer, Tab.Stopwatch)
+
+@Composable
+private fun ScheduleWarning(problem: StoreProblem, onRetry: () -> Unit) {
+    val message = when (problem) {
+        StoreProblem.CannotRead -> R.string.cannot_read_alarms
+        StoreProblem.CannotSave -> R.string.cannot_save_alarms
+    }
+    RisoBanner(message = stringResource(message), glyph = RisoGlyphKind.Error) {
+        RisoButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+    }
+}
+
 @Composable
 private fun MainPage(tab: Tab, state: AppState, actions: AppActions, desk: AlarmDesk, navigator: Navigator) {
-    val schedule = state.schedule ?: Schedule()
     when (tab) {
         Tab.Alarm -> AlarmTab(state = state, actions = actions, desk = desk, navigator = navigator)
 
@@ -142,10 +163,10 @@ private fun MainPage(tab: Tab, state: AppState, actions: AppActions, desk: Alarm
 
         Tab.World -> WorldTab(state = state, actions = actions, navigator = navigator)
 
-        Tab.Timer -> TimerTab(schedule = schedule, page = state.page, actions = actions, navigator = navigator)
+        Tab.Timer -> TimerTab(schedule = state.schedule, page = state.page, actions = actions, navigator = navigator)
 
         Tab.Stopwatch -> StopwatchTab(
-            stopwatch = schedule.stopwatch,
+            stopwatch = state.schedule?.stopwatch,
             page = state.page,
             actions = actions,
             navigator = navigator,
@@ -199,10 +220,10 @@ private fun SubPage(route: Route, state: AppState, actions: AppActions, navigato
 @Composable
 private fun HerePage(state: AppState, actions: AppActions, onBack: () -> Unit) {
     val zone = state.now.zone
-    PickCityPage(
+    state.page.PickCityPage(
         title = stringResource(R.string.choose_here),
         // A city in another zone would show the wrong time as the user's own.
-        cities = state.cities.all.filter { it.zone.rules.getOffset(state.now.toInstant()) == state.now.offset },
+        cities = state.cities.all.filter { it.inZone(zone) },
         selected = state.settings.settings.hereIn(cities = state.cities, zone = zone),
         onPick = { city ->
             actions.edit { copy(hereByZone = hereByZone + (zone.id to city.id)) }
@@ -214,7 +235,7 @@ private fun HerePage(state: AppState, actions: AppActions, onBack: () -> Unit) {
 
 @Composable
 private fun HomePage(state: AppState, actions: AppActions, onBack: () -> Unit) {
-    PickCityPage(
+    state.page.PickCityPage(
         title = stringResource(R.string.home),
         cities = state.cities.all,
         selected = state.settings.settings.home?.let(state.cities::resolve),

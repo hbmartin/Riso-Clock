@@ -1,5 +1,6 @@
 package me.haroldmartin.risoclock.ring
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -62,7 +63,7 @@ class RingScreenTest {
         show(alarm)
         ui.onNodeWithText("Stop").performTouchInput { down(center) }
         ui.mainClock.advanceTimeBy(1_200)
-        assertEquals(listOf(RingAction.StopAlarms), actions)
+        assertEquals(listOf(RingAction.Stop), actions)
         ui.onNodeWithText("Stop").performTouchInput { up() }
     }
 
@@ -70,12 +71,48 @@ class RingScreenTest {
     fun aScreenReaderStopsInOneStep() {
         show(alarm)
         ui.onNodeWithText("Stop").performSemanticsAction(SemanticsActions.OnClick)
-        assertEquals(listOf(RingAction.StopAlarms), actions)
+        assertEquals(listOf(RingAction.Stop), actions)
     }
 
     @Test
     fun aSnoozeSaysWhenItEnds() {
         show(RingingNow(), snoozedUntil = sampleState.now.plusMinutes(10).toInstant().toEpochMilli())
         ui.onNodeWithText("Snoozed until 14:42").assertIsDisplayed()
+    }
+
+    @Test
+    fun aHoldAnswersOnlyWhatWasOnScreenAtTouchDown() = answerDuringChange("Stop", RingAction.Stop)
+
+    @Test
+    fun aTapAnswersOnlyWhatWasOnScreenAtTouchDown() = answerDuringChange("Snooze", RingAction.Snooze)
+
+    private fun answerDuringChange(button: String, expected: RingAction) {
+        val first = alarm.copy(targets = setOf("first"))
+        val visible = mutableStateOf(first)
+        val answered = mutableListOf<Pair<RingAction, Set<String>>>()
+        ui.setContent {
+            val current = visible.value
+            ClockTheme(ThemeChoice.Paper) {
+                RingScreen(
+                    ringing = current,
+                    snoozedUntil = null,
+                    now = sampleState.now,
+                    text = sampleState.text,
+                    onAction = { answered.add(it to current.targets) },
+                )
+            }
+        }
+        ui.onNodeWithText(button).performTouchInput { down(center) }
+        ui.mainClock.advanceTimeBy(100)
+        ui.runOnIdle {
+            visible.value = first.copy(
+                alarms = first.alarms + Alarm(id = 2, minuteOfDay = 1, label = "Next"),
+                targets = first.targets + "next",
+            )
+        }
+        ui.mainClock.advanceTimeBy(if (expected == RingAction.Stop) 1_200 else 100)
+        ui.onNodeWithText(button).performTouchInput { up() }
+        ui.waitForIdle()
+        assertEquals(listOf(expected to first.targets), answered)
     }
 }

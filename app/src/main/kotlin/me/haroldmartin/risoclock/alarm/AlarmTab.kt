@@ -97,12 +97,16 @@ internal fun AlarmTab(state: AppState, actions: AppActions, desk: AlarmDesk, nav
                 cities = state.cities,
                 draft = editing.draft,
                 deleted = editing.deleted,
-                problem = state.problem,
                 isAccessMissing = state.missing.isNotEmpty(),
             ),
             page = state.page,
             actions = list,
-            editor = DraftActions(actions = actions, desk = desk, navigator = navigator),
+            editor = DraftActions(
+                actions = actions,
+                desk = desk,
+                navigator = navigator,
+                isReady = state.schedule != null,
+            ),
             topBar = {
                 TabBar(tab = Tab.Alarm, navigator = navigator) {
                     RisoIconButton(onClick = list::add, contentDescription = stringResource(R.string.add_alarm)) {
@@ -126,7 +130,7 @@ private fun ChoicePage(draft: Alarm, choice: AlarmChoice, state: AppState, desk:
             onBack = close,
         )
 
-        AlarmChoice.City -> PickCityPage(
+        AlarmChoice.City -> state.page.PickCityPage(
             title = stringResource(R.string.follows_clock),
             cities = state.cities.all,
             selected = draft.city?.let { state.cities.find(it.id) },
@@ -159,7 +163,7 @@ private class ListActions(
     override fun skip(id: Int, isSkipping: Boolean) =
         actions.change { now -> withSkipped(id = id, isSkipping = isSkipping, now = now) }
 
-    override fun endSnooze(id: Int) = actions.change { withSnoozeEnded(id) }
+    override fun endSnooze(id: Int, until: String) = actions.change { withSnoozeEnded(id, until) }
 
     override fun undoDelete() {
         val alarm = desk.editing.deleted
@@ -170,11 +174,10 @@ private class ListActions(
     override fun openAccess() = navigator.open(Route.Access)
 
     override fun acceptLoss() = actions.change { copy(hasLostData = false) }
-
-    override fun retry() = actions.change { this }
 }
 
 private class DraftActions(
+    override val isReady: Boolean,
     private val actions: AppActions,
     private val desk: AlarmDesk,
     private val navigator: Navigator,

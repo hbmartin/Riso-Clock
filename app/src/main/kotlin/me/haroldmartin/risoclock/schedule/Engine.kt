@@ -7,8 +7,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -29,11 +31,16 @@ internal enum class StoreProblem { CannotRead, CannotSave }
  * what to do before the change is saved, and the change is saved with the next one.
  */
 internal class Engine(private val store: DataStore<Schedule>, private val device: Device) {
+    // While a rebooted device has no reliable wall clock, keep the old deadlines for recovery.
+    private data class Snapshot(val stored: Schedule, val visible: Schedule, val quietAt: Long?)
+
     private val turn = Mutex()
-    private val current = MutableStateFlow<Schedule?>(null)
+    private val current = MutableStateFlow<Snapshot?>(null)
     private val trouble = MutableStateFlow<StoreProblem?>(null)
 
-    val schedule: Flow<Schedule> = current.filterNotNull()
+    val quietAt: Flow<Long?> = current.map { it?.quietAt }.distinctUntilChanged()
+    val ringing: RingingNow get() = current.value?.run { visible.ringingNow } ?: RingingNow()
+    val schedule: Flow<Schedule> = current.mapNotNull { it?.visible }.distinctUntilChanged()
     val problem: StateFlow<StoreProblem?> = trouble.asStateFlow()
 
     /**
@@ -45,8 +52,9 @@ internal class Engine(private val store: DataStore<Schedule>, private val device
             val now = device.moment()
             saved()?.let { base ->
                 val next = base.settled(now).edit(now).settled(now)
-                current.value = next
-                device.arrange(next.wanted(now))
+                val wanted = next.wanted(now)
+                current.value = Snapshot(stored = next, visible = next.available(now), quietAt = wanted.quietAt)
+                device.arrange(wanted)
                 save(next)
             }
             now
@@ -56,7 +64,7 @@ internal class Engine(private val store: DataStore<Schedule>, private val device
     /** Catches up after a wake-up, a restart or a change of the clock. */
     suspend fun catchUp(): Moment = change { this }
 
-    private suspend fun saved(): Schedule? = current.value ?: try {
+    private suspend fun saved(): Schedule? = current.value?.stored ?: try {
         store.data.first()
     } catch (_: IOException) {
         trouble.value = StoreProblem.CannotRead

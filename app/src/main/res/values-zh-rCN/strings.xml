@@ -109,8 +109,8 @@
     <string name="this_device">本设备</string>
     <string name="follow_this_device">跟随本设备</string>
     <string name="lost_alarms">已保存的闹钟和计时器已损坏。副本已保留，但你需要重新设置。</string>
-    <string name="cannot_read_alarms">无法读取闹钟和计时器。</string>
-    <string name="cannot_save_alarms">无法保存上次更改。存储空间是否已满？</string>
+    <string name="cannot_read_alarms">无法载入已保存的数据。请重试后再更改。</string>
+    <string name="cannot_save_alarms">更改已生效但未保存。重启应用后可能会丢失。</string>
 
     <!-- Ringing -->
     <string name="hold_to_stop">按住停止</string>

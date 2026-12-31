@@ -46,4 +46,11 @@ class VoiceTest {
         }
         assertTrue(Voice(sound = Sound.Silent, bundled = R.raw.fallback_alarm).sources(context).isEmpty())
     }
+
+    @Test
+    fun aSilentAlarmKeepsItsVibrationWithoutMutingTheTimer() {
+        val now = RingingNow(alarms = listOf(silent), timers = listOf(timer))
+        assertEquals(Voice(sound = bells, bundled = R.raw.timer_done, isVibrating = true), now.voice(Settings(timerSound = bells)))
+        assertEquals(Sound.Silent, now.voice(Settings(timerSound = Sound.Silent))?.sound)
+    }
 }

@@ -2,7 +2,18 @@ package me.haroldmartin.risoclock.schedule
 
 internal val Stopwatch.isRunning: Boolean get() = start != null
 
-internal fun Stopwatch.total(now: Moment): Long = counted - (start?.millisFrom(now) ?: 0).coerceAtMost(0)
+internal fun Stopwatch.total(now: Moment): Long {
+    val since = start?.takeIf { it.isUsable(now) }?.millisFrom(now) ?: 0
+    return maxOf(counted - since.coerceAtMost(0), laps.lastOrNull() ?: 0)
+}
+
+/** Count time spent off once, then ignore wall-clock changes until the next boot. */
+internal fun Stopwatch.settled(now: Moment): Stopwatch =
+    if (start != null && start.boot != now.boot && now.isClockSet) {
+        copy(counted = total(now), start = now.stamp())
+    } else {
+        this
+    }
 
 internal fun Stopwatch.started(now: Moment): Stopwatch = if (isRunning) this else copy(start = now.stamp())
 

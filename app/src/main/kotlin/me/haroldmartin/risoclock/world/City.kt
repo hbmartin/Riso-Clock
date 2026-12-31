@@ -21,6 +21,9 @@ internal data class City(
     val zone: ZoneId = ZoneId.of(zoneId)
 }
 
+internal fun City.inZone(device: ZoneId): Boolean = device == zone ||
+    TimeZone.getCanonicalID(device.id)?.let { it == TimeZone.getCanonicalID(zoneId) } == true
+
 /** The cities the user can choose from, in the list's own order. */
 internal class Cities(val all: List<City>, private val zones: Map<String, Place>, private val locale: Locale) {
     private val byId = all.associateBy(City::id)

@@ -59,6 +59,7 @@ internal data class TimersState(
     val quickLengths: List<Long>,
     val now: Moment,
     val isAdding: Boolean = false,
+    val isReady: Boolean = true,
 )
 
 internal interface TimerActions {
@@ -94,10 +95,7 @@ internal fun TimerPage(
                 entry = entry,
                 quickLengths = state.quickLengths,
                 onEntry = { entry = it },
-                onStart = { length ->
-                    entry = ""
-                    onStart(length)
-                },
+                onStart = onStart.takeIf { state.isReady },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         } else {

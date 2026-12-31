@@ -13,6 +13,7 @@ import me.haroldmartin.risoclock.schedule.Wanted
 private const val RING_REQUEST = 1
 private const val QUIET_REQUEST = 2
 private const val SHOW_REQUEST = 3
+private const val BACKUP_REQUEST = 4
 
 /** Whether the app may wake the device at an exact time. Always so from Android 13. */
 internal val Context.isExactWakingAllowed: Boolean
@@ -24,34 +25,50 @@ internal class WakeUps(private val context: Context) {
     private val manager = context.getSystemService<AlarmManager>()
 
     fun arrange(wanted: Wanted) {
+        try {
+            arrange(wanted, context.isExactWakingAllowed)
+        } catch (_: SecurityException) {
+            // Exact access may have been revoked between the check and the call.
+            arrange(wanted, isExact = false)
+        }
+    }
+
+    private fun arrange(wanted: Wanted, isExact: Boolean) {
         val ring = wakeIntent(RING_REQUEST)
         val quiet = wakeIntent(QUIET_REQUEST)
-        if (wanted.ringAt == null) manager?.cancel(ring) else wakeToRing(at = wanted.ringAt, intent = ring)
-        if (wanted.quietAt == null) manager?.cancel(quiet) else wakeToEnd(at = wanted.quietAt, intent = quiet)
+        // Android 12 kills the process when exact access is revoked. Only an already armed
+        // inexact wake-up can catch up without waiting for another app launch.
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.S..Build.VERSION_CODES.S_V2) {
+            val backup = wakeIntent(BACKUP_REQUEST)
+            if (wanted.ringAt != null && isExact) {
+                manager?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, wanted.ringAt, backup)
+            } else {
+                manager?.cancel(backup)
+            }
+        }
+        when {
+            wanted.ringAt == null -> manager?.cancel(ring)
+            isExact -> wakeToRing(at = wanted.ringAt, intent = ring)
+            else -> manager?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, wanted.ringAt, ring)
+        }
+        val elapsed = AlarmManager.ELAPSED_REALTIME_WAKEUP
+        when {
+            wanted.quietAt == null -> manager?.cancel(quiet)
+            isExact -> manager?.setExactAndAllowWhileIdle(elapsed, wanted.quietAt, quiet)
+            else -> manager?.setAndAllowWhileIdle(elapsed, wanted.quietAt, quiet)
+        }
     }
 
     // The system treats this as the user's next alarm: it shows it and wakes up fully some time before it. Timers go
     // this way too. A sleeping device holds back every other kind of wake-up when several come within minutes.
     private fun wakeToRing(at: Long, intent: PendingIntent) {
-        if (context.isExactWakingAllowed) {
-            val show = PendingIntent.getActivity(
-                context,
-                SHOW_REQUEST,
-                Intent(context, MainActivity::class.java),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            manager?.setAlarmClock(AlarmClockInfo(at, show), intent)
-        } else {
-            manager?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
-        }
-    }
-
-    private fun wakeToEnd(at: Long, intent: PendingIntent) {
-        if (context.isExactWakingAllowed) {
-            manager?.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
-        } else {
-            manager?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
-        }
+        val show = PendingIntent.getActivity(
+            context,
+            SHOW_REQUEST,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        manager?.setAlarmClock(AlarmClockInfo(at, show), intent)
     }
 
     private fun wakeIntent(request: Int): PendingIntent =

@@ -19,18 +19,20 @@ internal data class Voice(
     val fadeSeconds: Int = 0,
 )
 
-/** One voice for all that rings: an alarm's if there is one, since it matters more than a timer. */
+/** An audible alarm takes priority. Vibration follows the alarms even when a timer supplies the sound. */
 internal fun RingingNow.voice(settings: Settings): Voice? {
-    val alarm = alarms.find { it.sound != Sound.Silent } ?: alarms.firstOrNull()
+    val alarm = alarms.find { it.sound != Sound.Silent }
+    val isVibrating = alarms.any { it.isVibrating }
     return when {
         alarm != null -> Voice(
             sound = alarm.sound,
             bundled = R.raw.fallback_alarm,
-            isVibrating = alarms.any { it.isVibrating },
+            isVibrating = isVibrating,
             fadeSeconds = alarm.fadeSeconds,
         )
 
-        timers.isNotEmpty() -> Voice(sound = settings.timerSound, bundled = R.raw.timer_done)
+        timers.isNotEmpty() -> Voice(sound = settings.timerSound, bundled = R.raw.timer_done, isVibrating = isVibrating)
+        alarms.isNotEmpty() -> Voice(sound = Sound.Silent, bundled = R.raw.fallback_alarm, isVibrating = isVibrating)
 
         else -> null
     }

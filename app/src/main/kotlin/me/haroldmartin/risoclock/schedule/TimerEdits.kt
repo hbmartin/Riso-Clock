@@ -23,7 +23,7 @@ internal fun Timer.left(now: Moment): Long = when (state) {
 
 /** The lengths to offer: the ones used lately, filled up with common ones. */
 internal val Schedule.quickLengths: List<Long>
-    get() = (recentLengths + firstLengths).toSet().take(LENGTHS_KEPT).sorted()
+    get() = (recentLengths + firstLengths).distinct().take(LENGTHS_KEPT)
 
 /** Adds a timer of [length] milliseconds and starts it. */
 internal fun Schedule.withNewTimer(length: Long, now: Moment): Schedule {
@@ -58,10 +58,6 @@ internal fun Schedule.withMinuteAdded(id: Int, now: Moment): Schedule = changing
 internal fun Schedule.withTimerLabel(id: Int, label: String): Schedule = changing(id) { copy(label = label) }
 
 internal fun Schedule.withoutTimer(id: Int): Schedule = copy(timers = timers.filter { it.id != id })
-
-/** Ends every timer that rings now. */
-internal fun Schedule.withTimersStopped(): Schedule =
-    copy(timers = timers.map { if (it.state is Ringing) it.copy(state = Paused(it.length)) else it })
 
 private fun Schedule.changing(id: Int, change: Timer.() -> Timer): Schedule =
     copy(timers = timers.map { if (it.id == id) it.change() else it })

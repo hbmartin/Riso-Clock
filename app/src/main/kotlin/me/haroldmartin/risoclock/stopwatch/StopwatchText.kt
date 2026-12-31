@@ -4,7 +4,7 @@ import android.content.res.Resources
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Stopwatch
-import me.haroldmartin.risoclock.schedule.isRunning
+import me.haroldmartin.risoclock.schedule.isUsable
 import me.haroldmartin.risoclock.schedule.lapLengths
 import me.haroldmartin.risoclock.schedule.total
 
@@ -26,7 +26,8 @@ internal fun stopwatchText(millis: Long, isExact: Boolean): String {
 private fun Long.twoDigits() = toString().padStart(2, '0')
 
 /** Milliseconds until the running time shows the next second, or null when it stands still. */
-internal fun Stopwatch.nextChange(now: Moment): Long? = if (isRunning) SECOND - total(now) % SECOND else null
+internal fun Stopwatch.nextChange(now: Moment): Long? =
+    if (start?.isUsable(now) == true) SECOND - total(now) % SECOND else null
 
 /** The seconds of the current minute as ticks on the ring. */
 internal fun Stopwatch.ticks(now: Moment): Int = (total(now) / SECOND % PER_UNIT).toInt()
