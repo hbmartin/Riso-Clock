@@ -72,7 +72,7 @@ semgrep scan --error --config config/semgrep/android.yml --config config/semgrep
   .github/actions .github/workflows scripts/device.py
 ```
 
-Previews in `app/src/screenshotTest/kotlin/preview/Screens.kt` draw each page from fixed sample data at a fixed time: on a phone, on a ten-inch reader, with double-size text in a right-to-left layout, and some of them in each language. To accept an intentional change, run `./gradlew :app:updateDebugScreenshotTest`, inspect the images in `app/src/screenshotTestDebug/reference/` and commit them with the UI change. A screenshot plugin path encoding bug can cause `NoSuchFileException` in checkouts with non-ASCII characters in the absolute path. Use an ASCII checkout path for these tasks. Spaces in the path and Unicode in the app label work.
+Previews in `app/src/screenshotTest/kotlin/preview/Screens.kt` draw each page from fixed sample data at a fixed time: on a phone, on a ten-inch reader, with double-size text in a right-to-left layout, and some of them in each language. To accept an intentional change, run `./gradlew :app:updateDebugScreenshotTest`, inspect the images in `app/src/screenshotTestDebug/reference/` and commit them with the UI change. The comparison lets 0.003% of the pixels differ, because Intel and Apple processors round the edges of curves differently. A screenshot plugin path encoding bug can cause `NoSuchFileException` in checkouts with non-ASCII characters in the absolute path. Use an ASCII checkout path for these tasks. Spaces in the path and Unicode in the app label work.
 
 ## Maintain the project
 
