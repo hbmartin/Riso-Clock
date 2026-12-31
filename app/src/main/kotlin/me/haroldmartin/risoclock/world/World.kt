@@ -44,9 +44,8 @@ internal data class World(val day: StripDay, val shown: Instant, val rows: List<
 
 private const val SECONDS_PER_MINUTE = 60
 
-internal fun Settings.hereIn(cities: Cities, zone: ZoneId): City = cities.find(hereByZone[zone.id]) ?: cities.mainOf(
-    zone,
-)
+internal fun Settings.hereIn(cities: Cities, zone: ZoneId): City =
+    cities.find(hereByZone[zone.id]) ?: cities.mainOf(zone)
 
 /** Everything the World page shows at [shown], or at [now] when that is null or belongs to a day that is over. */
 internal fun Settings.world(cities: Cities, now: ZonedDateTime, shown: Instant?): World {
@@ -81,10 +80,15 @@ private fun rowOf(city: City, standing: Standing, local: ZonedDateTime, here: Zo
         ?.takeIf { it.instant <= local.toInstant().plus(NOTICE_DAYS, ChronoUnit.DAYS) },
 )
 
-/** The whole hour on [city]'s clock that is nearest to [time]. */
-internal fun nearestHour(time: Instant, city: ZoneId): Instant {
-    val halfHour = Duration.ofMinutes(HALF_HOUR)
-    return (time + halfHour).atZone(city).truncatedTo(ChronoUnit.HOURS).toInstant()
+/** The whole hour on [city]'s clock that is nearest to [time] and still in this day at Here. */
+internal fun StripDay.nearestHour(time: Instant, city: ZoneId): Instant {
+    val inDay = time.coerceIn(minimumValue = start, maximumValue = end)
+    val hour = (inDay + Duration.ofMinutes(HALF_HOUR)).atZone(city).truncatedTo(ChronoUnit.HOURS).toInstant()
+    return when {
+        hour < start -> hour + Duration.ofHours(1)
+        hour > end -> hour - Duration.ofHours(1)
+        else -> hour
+    }
 }
 
 private const val HALF_HOUR = 30L

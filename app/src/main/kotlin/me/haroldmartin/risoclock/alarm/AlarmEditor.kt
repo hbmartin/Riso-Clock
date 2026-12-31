@@ -2,6 +2,7 @@ package me.haroldmartin.risoclock.alarm
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoButtonEmphasis
 import me.haroldmartin.riso.RisoDatePicker
+import me.haroldmartin.riso.RisoPagedScroll
 import me.haroldmartin.riso.RisoPickerAction
 import me.haroldmartin.riso.RisoPickerDialog
 import me.haroldmartin.riso.RisoSelectField
@@ -68,30 +70,38 @@ internal fun AlarmEditor(
     page: PageContext,
     actions: EditorActions,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.large)) {
+    Column(verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.medium)) {
+        // Save and Cancel stay in reach on every page of the form.
         EditorHeader(isNew = draft.id == 0, actions = actions)
-        RisoTimePicker(
-            time = draft.time,
-            onTimeChange = { time ->
-                actions.change(draft.copy(minuteOfDay = time.hour * MINUTES_PER_HOUR + time.minute))
-            },
-            is24Hour = page.text.is24Hour,
-            paging = page.paging,
-        )
-        Weekdays(draft = draft, text = page.text, onChange = actions::change)
-        if (draft.weekdays.isEmpty()) {
-            DateRow(draft = draft, page = page, onChange = actions::change)
+        RisoPagedScroll(paging = page.paging, modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.large)) {
+                Form(draft = draft, cityName = cityName, page = page, actions = actions)
+            }
         }
-        RisoTextField(
-            value = draft.label,
-            onValueChange = { label -> actions.change(draft.copy(label = label)) },
-            label = stringResource(R.string.label),
-            lineLimits = TextFieldLineLimits.SingleLine,
-        )
-        SoundChoices(draft = draft, actions = actions)
-        CityRow(draft = draft, cityName = cityName, actions = actions)
-        if (draft.id != 0) RisoButton(onClick = actions::delete) { Text(stringResource(R.string.delete_alarm)) }
     }
+}
+
+@Composable
+private fun ColumnScope.Form(draft: Alarm, cityName: String?, page: PageContext, actions: EditorActions) {
+    RisoTimePicker(
+        time = draft.time,
+        onTimeChange = { time ->
+            actions.change(draft.copy(minuteOfDay = time.hour * MINUTES_PER_HOUR + time.minute))
+        },
+        is24Hour = page.text.is24Hour,
+        paging = page.paging,
+    )
+    Weekdays(draft = draft, text = page.text, onChange = actions::change)
+    if (draft.weekdays.isEmpty()) DateRow(draft = draft, page = page, onChange = actions::change)
+    RisoTextField(
+        value = draft.label,
+        onValueChange = { label -> actions.change(draft.copy(label = label)) },
+        label = stringResource(R.string.label),
+        lineLimits = TextFieldLineLimits.SingleLine,
+    )
+    SoundChoices(draft = draft, actions = actions)
+    CityRow(draft = draft, cityName = cityName, actions = actions)
+    if (draft.id != 0) RisoButton(onClick = actions::delete) { Text(stringResource(R.string.delete_alarm)) }
 }
 
 @Composable

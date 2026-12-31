@@ -4,11 +4,11 @@ package me.haroldmartin.risoclock.alarm
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.haroldmartin.riso.RisoEmptyState
 import me.haroldmartin.riso.RisoLayoutMode
-import me.haroldmartin.riso.RisoPagedScroll
 import me.haroldmartin.riso.RisoPane
 import me.haroldmartin.riso.RisoScaffold
 import me.haroldmartin.riso.RisoUndoBar
@@ -86,7 +86,8 @@ internal fun AlarmPage(
                 if (state.draft == null) {
                     RisoEmptyState(message = stringResource(R.string.choose_alarm))
                 } else {
-                    RisoPagedScroll(paging = page.paging) {
+                    // Another alarm starts at the top again.
+                    key(state.draft.id) {
                         AlarmEditor(
                             draft = state.draft,
                             cityName = state.draft.city?.let { state.cityName(it) },

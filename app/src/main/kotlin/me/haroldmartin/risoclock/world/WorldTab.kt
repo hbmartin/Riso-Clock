@@ -69,7 +69,8 @@ internal fun WorldTab(state: AppState, actions: AppActions, navigator: Navigator
 
 /** The list with one item moved up or down. At the edge it stays where it is. */
 internal fun List<String>.moved(id: String, by: Int): List<String> {
-    val target = (indexOf(id) + by).coerceIn(indices)
+    if (id !in this) return this
     val others = this - id
-    return if (id in this) others.take(target) + id + others.drop(target) else this
+    val target = (indexOf(id) + by).coerceIn(0, others.size)
+    return others.take(target) + id + others.drop(target)
 }

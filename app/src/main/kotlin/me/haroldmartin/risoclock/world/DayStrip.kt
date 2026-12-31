@@ -112,10 +112,10 @@ private fun Modifier.hourChooser(
     val earlier = stringResource(R.string.hour_earlier)
     val later = stringResource(R.string.hour_later)
     val show by rememberUpdatedState(onShow)
-    val move = { hours: Long -> onShow(nearestHour(time = shown + Duration.ofHours(hours), city = zone)) }
+    val move = { hours: Long -> onShow(day.nearestHour(time = shown + Duration.ofHours(hours), city = zone)) }
     return pointerInput(day, zone) {
         detectTapGestures { point ->
-            show(nearestHour(time = day.timeAt(point.x / size.width), city = zone))
+            show(day.nearestHour(time = day.timeAt(point.x / size.width), city = zone))
         }
     }.onKeyEvent { event ->
         val hours = event.hours()

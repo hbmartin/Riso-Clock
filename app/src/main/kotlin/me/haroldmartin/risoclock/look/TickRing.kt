@@ -15,16 +15,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.haroldmartin.riso.RisoTheme
 import kotlin.math.PI
-import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
 internal const val TICKS = 60
-
-/** How many of the ring's ticks a share of it inks, rounded up so that a ring is empty only at the end. */
-internal fun ticksFor(share: Float): Int = ceil(share * TICKS - ROUNDING).toInt().coerceIn(0..TICKS)
-
-private const val ROUNDING = 1e-4f
 
 private enum class Tick(val inward: Dp, val outward: Dp, val width: Dp) {
     Empty(inward = 3.dp, outward = 3.dp, width = 0.9.dp),

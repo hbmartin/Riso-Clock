@@ -1,7 +1,6 @@
 package me.haroldmartin.risoclock.timer
 
 import me.haroldmartin.risoclock.look.TICKS
-import me.haroldmartin.risoclock.look.ticksFor
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Timer
 import me.haroldmartin.risoclock.schedule.TimerState
@@ -16,13 +15,19 @@ private fun Long.upTo(unit: Long): Long = (this + unit - 1) / unit
 
 private fun Timer.isInLastMinute(left: Long) = state is TimerState.Running && left <= MINUTE
 
+// The ticks that are left of sixty. A timer with an added minute can have more left than it started with.
+private fun Timer.sharedTicks(left: Long): Int {
+    val ticks = (left * TICKS).upTo(length.coerceAtLeast(1))
+    return ticks.coerceAtMost(TICKS.toLong()).toInt()
+}
+
 /** The ring's ticks: the share of the time left, or the seconds of the last minute. */
 internal fun Timer.ticks(now: Moment): Int {
     val left = left(now)
     return when {
         left <= 0 -> 0
         isInLastMinute(left) -> left.upTo(SECOND).toInt()
-        else -> ticksFor(left.toFloat() / length.coerceAtLeast(left))
+        else -> sharedTicks(left)
     }
 }
 
@@ -56,7 +61,8 @@ internal fun List<Timer>.nextChange(now: Moment): Long? = filter { it.state is T
     .minOfOrNull { timer -> timer.nextChange(timer.left(now)) }
 
 private fun Timer.nextChange(left: Long): Long {
-    val units = if (left <= MINUTE) listOf(SECOND) else listOf(MINUTE, (length / TICKS).coerceAtLeast(SECOND))
-    // A unit goes out as soon as less than that many are left.
-    return units.minOf { unit -> (left - 1).coerceAtLeast(0) % unit + 1 }
+    if (left <= MINUTE) return (left - 1) % SECOND + 1
+    // The next tick goes out once no more is left than the others stand for.
+    val untilTick = left - (sharedTicks(left) - 1) * length / TICKS
+    return minOf((left - 1) % MINUTE + 1, untilTick)
 }

@@ -5,10 +5,9 @@ import me.haroldmartin.risoclock.schedule.RingState.Snoozed
 
 private const val MILLIS_PER_MINUTE = 60_000L
 
-/** Adds an alarm, or replaces the one with its id, and switches it on. */
+/** Adds an alarm, or replaces the one with its id, and switches it on. A new alarm has the id 0 until then. */
 internal fun Schedule.withAlarm(alarm: Alarm, now: Moment): Schedule {
-    val isNew = alarms.all { it.id != alarm.id }
-    val id = if (isNew) lastId + 1 else alarm.id
+    val id = if (alarm.id == 0) lastId + 1 else alarm.id
     val saved = alarm.copy(id = id, isEnabled = true, skipped = null, handled = now.wall.toEpochMilli())
         .withUpcomingDate(now)
     return copy(
