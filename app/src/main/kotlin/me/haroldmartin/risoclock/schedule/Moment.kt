@@ -36,6 +36,14 @@ internal fun Moment.stamp(millisFromNow: Long = 0) = Stamp(
     boot = boot,
 )
 
+internal fun hasWallTime(millis: Long): Boolean = millis > firstRelease.toEpochMilli()
+
+internal val Stamp.target: String get() = "$boot/$elapsed"
+
+/** After a restart, neither elapsed time nor an unset wall clock can tell us how long has passed. */
+internal fun Stamp.isUsable(now: Moment): Boolean =
+    boot == now.boot || (now.isClockSet && hasWallTime(wall))
+
 /** The same point in time, with both sides right as of [now]. */
 internal fun Stamp.rebased(now: Moment): Stamp = now.stamp(millisFromNow = millisFrom(now))
 

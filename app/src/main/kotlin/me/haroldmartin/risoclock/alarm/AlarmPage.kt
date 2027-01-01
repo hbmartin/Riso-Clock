@@ -25,7 +25,6 @@ import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.Alarm
 import me.haroldmartin.risoclock.schedule.CityClock
 import me.haroldmartin.risoclock.schedule.Schedule
-import me.haroldmartin.risoclock.schedule.StoreProblem
 import me.haroldmartin.risoclock.schedule.time
 import me.haroldmartin.risoclock.world.Cities
 
@@ -35,7 +34,6 @@ internal data class AlarmsState(
     val cities: Cities,
     val draft: Alarm? = null,
     val deleted: Alarm? = null,
-    val problem: StoreProblem? = null,
     val isAccessMissing: Boolean = false,
 )
 
@@ -50,15 +48,13 @@ internal interface AlarmActions {
 
     fun skip(id: Int, isSkipping: Boolean)
 
-    fun endSnooze(id: Int)
+    fun endSnooze(id: Int, until: String)
 
     fun undoDelete()
 
     fun openAccess()
 
     fun acceptLoss()
-
-    fun retry()
 }
 
 private val twoPanes = 840.dp
@@ -97,7 +93,8 @@ internal fun AlarmPage(
                     key(state.draft.id) {
                         AlarmEditor(
                             draft = state.draft,
-                            cityName = state.draft.city?.let { state.cityName(it) },
+                            saved = state.schedule.alarms.find { it.id == state.draft.id },
+                            cityName = state.draft.city?.let(state::cityName),
                             page = page,
                             actions = editor,
                         )

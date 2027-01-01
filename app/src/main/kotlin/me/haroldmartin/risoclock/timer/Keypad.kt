@@ -72,7 +72,7 @@ internal fun Keypad(
     entry: String,
     quickLengths: List<Long>,
     onEntry: (String) -> Unit,
-    onStart: (Long) -> Unit,
+    onStart: ((Long) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val focus = remember { FocusRequester() }
@@ -91,7 +91,7 @@ internal fun Keypad(
         val height = if (isLowWindow()) 48.dp else 76.dp
         val gap = Modifier.padding(bottom = RisoTheme.spacing.extraSmall)
         Entry(entry = entry, modifier = gap)
-        QuickLengths(lengths = quickLengths, onStart = onStart, modifier = gap)
+        if (onStart != null) QuickLengths(lengths = quickLengths, onStart = onStart, modifier = gap)
         keys.forEach { row ->
             KeyRow { row.forEach { digit -> DigitKey(digit = digit, height = height) { onEntry(entry.typed(digit)) } } }
         }
@@ -112,19 +112,19 @@ internal fun Keypad(
         DiscButton(
             icon = R.drawable.ic_play,
             text = stringResource(R.string.start),
-            onClick = { onStart(length) },
+            onClick = { onStart?.invoke(length) },
             disc = mainDisc(),
-            isEnabled = length > 0,
+            isEnabled = length > 0 && onStart != null,
         )
     }
 }
 
-private fun KeyEvent.type(entry: String, onEntry: (String) -> Unit, onStart: (Long) -> Unit): Boolean {
+private fun KeyEvent.type(entry: String, onEntry: (String) -> Unit, onStart: ((Long) -> Unit)?): Boolean {
     val digit = utf16CodePoint.toChar().takeIf { it in '0'..'9' }
     when {
         digit != null -> onEntry(entry.typed(digit.toString()))
         key == Key.Backspace -> onEntry(entry.dropLast(1))
-        key in startKeys && entry.toLength() > 0 -> onStart(entry.toLength())
+        key in startKeys && entry.toLength() > 0 && onStart != null -> onStart(entry.toLength())
         else -> return false
     }
     return true

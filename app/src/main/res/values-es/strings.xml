@@ -111,8 +111,8 @@
     <string name="this_device">Este dispositivo</string>
     <string name="follow_this_device">Seguir este dispositivo</string>
     <string name="lost_alarms">Las alarmas y los temporizadores guardados estaban dañados. Se conservó una copia, pero tienes que volver a ponerlos.</string>
-    <string name="cannot_read_alarms">No se pueden leer las alarmas ni los temporizadores.</string>
-    <string name="cannot_save_alarms">No se puede guardar el último cambio. ¿Está lleno el almacenamiento?</string>
+    <string name="cannot_read_alarms">No se pudieron cargar los datos. Reintenta antes de hacer cambios.</string>
+    <string name="cannot_save_alarms">Cambios activos sin guardar. Pueden perderse al reiniciar la aplicación.</string>
 
     <!-- Ringing -->
     <string name="hold_to_stop">Mantén pulsado para parar</string>

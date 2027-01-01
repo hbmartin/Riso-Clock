@@ -36,11 +36,12 @@ import me.haroldmartin.risoclock.look.half
 import me.haroldmartin.risoclock.look.shortDay
 import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.Alarm
-import me.haroldmartin.risoclock.schedule.StoreProblem
 import me.haroldmartin.risoclock.schedule.next
 import me.haroldmartin.risoclock.schedule.snoozedUntil
+import me.haroldmartin.risoclock.schedule.target
 import me.haroldmartin.risoclock.schedule.time
 import me.haroldmartin.risoclock.schedule.withPastSkipDropped
+import me.haroldmartin.risoclock.schedule.zoneOr
 import java.time.LocalDate
 
 // Room for the focus ring around text that has no outline.
@@ -55,16 +56,11 @@ private sealed interface Line {
     data class Item(val alarm: Alarm) : Line
 }
 
-private enum class Warnings { Access, LostData, CannotRead, CannotSave }
+private enum class Warnings { Access, LostData }
 
 private fun AlarmsState.lines(): List<Line> {
     val warnings = listOfNotNull(
         Warnings.LostData.takeIf { schedule.hasLostData },
-        when (problem) {
-            StoreProblem.CannotRead -> Warnings.CannotRead
-            StoreProblem.CannotSave -> Warnings.CannotSave
-            null -> null
-        },
         Warnings.Access.takeIf { isAccessMissing && schedule.alarms.any(Alarm::isEnabled) },
     )
     val alarms = schedule.alarms.sortedBy(Alarm::minuteOfDay).map(Line::Item)
@@ -109,13 +105,10 @@ private fun Warning(kind: Warnings, actions: AlarmActions) {
     val message = when (kind) {
         Warnings.Access -> R.string.access_warning
         Warnings.LostData -> R.string.lost_alarms
-        Warnings.CannotRead -> R.string.cannot_read_alarms
-        Warnings.CannotSave -> R.string.cannot_save_alarms
     }
     val (label, action) = when (kind) {
         Warnings.Access -> R.string.fix to actions::openAccess
         Warnings.LostData -> R.string.ok to actions::acceptLoss
-        Warnings.CannotRead, Warnings.CannotSave -> R.string.retry to actions::retry
     }
     RisoBanner(
         message = stringResource(message),
@@ -188,7 +181,7 @@ private fun AlarmPlan(alarm: Alarm, state: AlarmsState, page: PageContext, actio
         snooze != null -> Plan(
             text = stringResource(R.string.snoozed_until, text.time(millis = snooze.wall, zone = now.zone)),
             action = stringResource(R.string.stop),
-            onClick = { actions.endSnooze(alarm.id) },
+            onClick = { actions.endSnooze(alarm.id, snooze.target) },
         )
 
         next != null && skipped != null -> Plan(
@@ -198,7 +191,10 @@ private fun AlarmPlan(alarm: Alarm, state: AlarmsState, page: PageContext, actio
         )
 
         next != null -> RisoLink(
-            text = stringResource(R.string.skip_next, dayName(day = next.toLocalDate(), now = now, text = text)),
+            text = stringResource(
+                R.string.skip_next,
+                dayName(day = next.day, now = now.withZoneSameInstant(alarm.zoneOr(now.zone)), text = text),
+            ),
             onClick = { actions.skip(id = alarm.id, isSkipping = true) },
         )
     }

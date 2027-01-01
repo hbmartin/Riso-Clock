@@ -2,13 +2,13 @@ package me.haroldmartin.risoclock.ring
 
 import android.media.AudioManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -17,7 +17,7 @@ import me.haroldmartin.risoclock.clock
 import me.haroldmartin.risoclock.look.ClockTheme
 import me.haroldmartin.risoclock.look.rememberNow
 import me.haroldmartin.risoclock.look.rememberTimeText
-import me.haroldmartin.risoclock.schedule.Schedule
+import me.haroldmartin.risoclock.schedule.ringingAt
 import me.haroldmartin.risoclock.schedule.ringingNow
 import me.haroldmartin.risoclock.schedule.snoozedUntil
 import me.haroldmartin.risoclock.settings.Settings
@@ -53,19 +53,20 @@ internal class RingActivity : ComponentActivity() {
         // Now that the app is visible the system lets the sound start, if it refused before.
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { clock.engine.catchUp() } }
         setContent {
-            val schedule by produceState<Schedule?>(null) { clock.engine.schedule.collect { value = it } }
+            val schedule by clock.engine.schedule.collectAsStateWithLifecycle(initialValue = null)
             val theme by themes.collectAsStateWithLifecycle(ThemeChoice.Paper)
             ClockTheme(theme) {
                 val known = schedule ?: return@ClockTheme
+                val ringing = known.ringingNow
                 val snoozedUntil = known.rings.mapNotNull { it.snoozedUntil?.wall }.minOrNull()
                 RingScreen(
-                    ringing = known.ringingNow,
+                    ringing = ringing,
                     snoozedUntil = snoozedUntil,
                     now = rememberNow(),
                     text = rememberTimeText(),
-                    onAction = ::act,
+                    onAction = { action -> act(action, ringing.targets) },
                 )
-                if (known.ringingNow.isQuiet) {
+                if (ringing.isQuiet) {
                     LaunchedEffect(snoozedUntil) {
                         if (snoozedUntil != null) delay(FAREWELL)
                         finish()
@@ -75,8 +76,17 @@ internal class RingActivity : ComponentActivity() {
         }
     }
 
-    private fun act(action: RingAction) {
-        lifecycleScope.launch { clock.engine.change { now -> after(action = action, key = 0, now = now) } }
+    private fun act(action: RingAction, targets: Set<String>) {
+        lifecycleScope.launch {
+            clock.engine.change { now ->
+                after(
+                    action = action,
+                    key = 0,
+                    now = now,
+                    targets = targets,
+                )
+            }
+        }
     }
 
     // Both the press and the release belong to the alarm, so that neither changes the volume or turns a page.
@@ -90,14 +100,17 @@ internal class RingActivity : ComponentActivity() {
         keyCode in sideKeys || super.onKeyUp(keyCode, event)
 
     private fun pressSideButton(keyCode: Int) {
+        val pressedAt = SystemClock.elapsedRealtime()
+        val captured = clock.engine.ringing
         lifecycleScope.launch {
             val settings = clock.settings.settings.catch { emit(Settings()) }.first()
-            val ringing = clock.engine.schedule.first().ringingNow
-            when {
-                settings.sideButtons == SideButtons.Volume -> changeVolume(keyCode)
-                ringing.alarms.isEmpty() -> act(RingAction.StopTimers)
-                settings.sideButtons == SideButtons.Snooze -> act(RingAction.Snooze)
-                else -> act(RingAction.StopAlarms)
+            val buttons = settings.sideButtons
+            if (buttons == SideButtons.Volume) {
+                changeVolume(keyCode)
+            } else {
+                val ringing = captured ?: clock.engine.schedule.first().ringingAt(pressedAt)
+                val isSnooze = buttons == SideButtons.Snooze && ringing.alarms.isNotEmpty()
+                act(if (isSnooze) RingAction.Snooze else RingAction.Stop, ringing.targets)
             }
         }
     }

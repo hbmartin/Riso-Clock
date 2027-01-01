@@ -112,8 +112,8 @@
     <string name="this_device">This device</string>
     <string name="follow_this_device">Follow this device</string>
     <string name="lost_alarms">The saved alarms and timers were damaged. A copy was kept, but you need to set them again.</string>
-    <string name="cannot_read_alarms">Alarms and timers can’t be read.</string>
-    <string name="cannot_save_alarms">The last change can’t be saved. Is the storage full?</string>
+    <string name="cannot_read_alarms">Can’t load saved data. Retry before making changes.</string>
+    <string name="cannot_save_alarms">Changes are active but unsaved. Restarting the app may lose them.</string>
 
     <!-- Ringing -->
     <string name="hold_to_stop">Hold to stop</string>

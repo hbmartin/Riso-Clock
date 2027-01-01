@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -45,14 +46,12 @@ import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.look.drawNowLine
 import me.haroldmartin.risoclock.look.skyColors
 import me.haroldmartin.risoclock.look.time
-import java.time.Duration
 import java.time.Instant
 
 private val barMargin = 7.dp
 private val corner = 8.dp
 private val hourMark = 5.dp
 private val midnightMark = 3.dp
-private const val HOURS = 24
 
 /**
  * One city's part of the day at Here: darkness in ink, and a line at the moment shown. Every strip spans the same
@@ -67,6 +66,7 @@ internal fun DayStrip(
     onShow: (Instant) -> Unit,
 ) {
     val (day, shown) = world
+    val marks = remember(day, row.local.zone) { day.hoursIn(row.local.zone) }
     val nights = row.city.place?.nights(from = day.start, until = day.end).orEmpty()
     val spoken = spokenDay(row = row, nights = nights, text = text)
     val ink = RisoTheme.colors.content
@@ -75,11 +75,11 @@ internal fun DayStrip(
         Spacer(
             Modifier
                 .risoFocusRing()
-                .hourChooser(row = row, day = day, shown = shown, spoken = spoken, onShow = onShow)
+                .hourChooser(marks = marks, day = day, shown = shown, spoken = spoken, onShow = onShow)
                 .fillMaxWidth()
                 .height(height)
                 .drawBehind {
-                    drawDay(nights = nights, day = day, row = row, colors = ink to paper)
+                    drawDay(marks = marks, nights = nights, day = day, row = row, colors = ink to paper)
                     drawNowLine(x = day.shareOf(shown) * size.width, ink = ink, paper = paper)
                 },
         )
@@ -102,20 +102,22 @@ private fun spokenDay(row: WorldRow, nights: List<Night>, text: TimeText): Strin
 // Touch chooses the hour under the finger. Keys and screen readers move by an hour.
 @Composable
 private fun Modifier.hourChooser(
-    row: WorldRow,
+    marks: List<Instant>,
     day: StripDay,
     shown: Instant,
     spoken: String,
     onShow: (Instant) -> Unit,
 ): Modifier {
-    val zone = row.local.zone
     val earlier = stringResource(R.string.hour_earlier)
     val later = stringResource(R.string.hour_later)
     val show by rememberUpdatedState(onShow)
-    val move = { hours: Long -> onShow(day.nearestHour(time = shown + Duration.ofHours(hours), city = zone)) }
-    return pointerInput(day, zone) {
+    val move = { direction: Long ->
+        val next = if (direction > 0) marks.firstOrNull { it > shown } else marks.lastOrNull { it < shown }
+        if (next != null) onShow(next)
+    }
+    return pointerInput(day, marks) {
         detectTapGestures { point ->
-            show(day.nearestHour(time = day.timeAt(point.x / size.width), city = zone))
+            show(marks.nearestHour(day.timeAt(point.x / size.width)))
         }
     }.onKeyEvent { event ->
         val hours = event.hours()
@@ -143,7 +145,13 @@ private fun KeyEvent.hours(): Long = when {
     else -> 0
 }
 
-private fun DrawScope.drawDay(nights: List<Night>, day: StripDay, row: WorldRow, colors: Pair<Color, Color>) {
+private fun DrawScope.drawDay(
+    marks: List<Instant>,
+    nights: List<Night>,
+    day: StripDay,
+    row: WorldRow,
+    colors: Pair<Color, Color>,
+) {
     val (ink, paper) = colors
     val sky = skyColors(ink = ink, paper = paper)
     val dark = nights.map { night -> day.shareOf(night.start)..day.shareOf(night.end) }
@@ -160,8 +168,8 @@ private fun DrawScope.drawDay(nights: List<Night>, day: StripDay, row: WorldRow,
                 size = Size(width = width, height = bar.height),
             )
         }
-        repeat(HOURS) { hour ->
-            val share = hour.toFloat() / HOURS
+        marks.forEach { hour ->
+            val share = day.shareOf(hour)
             drawLine(
                 color = if (dark.any { share in it }) sky.day else sky.night,
                 start = Offset(x = share * size.width, y = bar.bottom - hourMark.toPx()),

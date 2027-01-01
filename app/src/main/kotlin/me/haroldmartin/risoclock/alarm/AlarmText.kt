@@ -9,6 +9,7 @@ import me.haroldmartin.risoclock.look.shortDay
 import me.haroldmartin.risoclock.schedule.Alarm
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Sound
+import me.haroldmartin.risoclock.schedule.zoneOr
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -46,7 +47,7 @@ internal fun dayName(day: LocalDate, now: ZonedDateTime, text: TimeText): String
 @ReadOnlyComposable
 internal fun Alarm.days(now: ZonedDateTime, text: TimeText): String = when (weekdays) {
     emptySet<DayOfWeek>() -> date?.takeIf { isEnabled }
-        ?.let { dayName(day = LocalDate.ofEpochDay(it), now = now, text = text) }
+        ?.let { dayName(day = LocalDate.ofEpochDay(it), now = now.withZoneSameInstant(zoneOr(now.zone)), text = text) }
         ?: stringResource(R.string.once)
 
     everyDay -> stringResource(R.string.every_day)
