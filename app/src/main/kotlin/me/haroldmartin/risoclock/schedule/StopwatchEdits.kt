@@ -10,7 +10,8 @@ internal fun Stopwatch.total(now: Moment): Long {
 /** Count downtime once. Keep the wall time for the next restart in sync without changing elapsed time. */
 internal fun Stopwatch.settled(now: Moment): Stopwatch = when {
     start == null -> this
-    start.boot != now.boot && !now.isClockSet -> this
+    // While the clock is unset, only checkpoint a run that never had a valid wall time on this boot.
+    !now.isClockSet && (start.boot != now.boot || hasWallTime(start.wall)) -> this
     else -> copy(counted = total(now), start = now.stamp())
 }
 

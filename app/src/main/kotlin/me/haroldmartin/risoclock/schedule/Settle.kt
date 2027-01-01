@@ -42,10 +42,18 @@ internal fun Schedule.available(now: Moment): Schedule = if (now.isClockSet) {
     )
 }
 
+// Keep a working wall time for recovery even if the clock is lost before a reboot. Wake-ups still use
+// the current clock and elapsed time to schedule the remaining delay.
+private fun Stamp.recovered(now: Moment): Stamp? = when {
+    !isUsable(now) -> null
+    !now.isClockSet -> this
+    else -> rebased(now)
+}
+
 private fun Timer.settled(now: Moment): Timer {
     val saved = deadline ?: return this
     // Wait for the current clock. A deadline saved without a clock on a previous boot can never be recovered.
-    val end = saved.takeIf { it.isUsable(now) }?.rebased(now)
+    val end = saved.recovered(now)
     return when {
         end == null && !now.isClockSet -> this
         end == null -> copy(state = TimerState.Unanswered(saved.wall))
@@ -62,8 +70,7 @@ private fun Schedule.withRingsSettled(now: Moment): Schedule {
 }
 
 private fun Ring.settled(now: Moment): Ring {
-    if (!deadline.isUsable(now)) return this
-    val stamp = deadline.rebased(now)
+    val stamp = deadline.recovered(now) ?: return this
     val next = if (state is Snoozed && !stamp.hasPassed(now)) Snoozed(stamp) else Ringing(stamp)
     return copy(state = next)
 }
