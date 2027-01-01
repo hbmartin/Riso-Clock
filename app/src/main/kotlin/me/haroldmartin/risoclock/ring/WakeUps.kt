@@ -13,7 +13,8 @@ import me.haroldmartin.risoclock.schedule.Wanted
 private const val RING_REQUEST = 1
 private const val QUIET_REQUEST = 2
 private const val SHOW_REQUEST = 3
-private const val BACKUP_REQUEST = 4
+private const val RING_BACKUP_REQUEST = 4
+private const val QUIET_BACKUP_REQUEST = 5
 
 /** Whether the app may wake the device at an exact time. Always so from Android 13. */
 internal val Context.isExactWakingAllowed: Boolean
@@ -39,12 +40,9 @@ internal class WakeUps(private val context: Context) {
         // Android 12 kills the process when exact access is revoked. Only an already armed
         // inexact wake-up can catch up without waiting for another app launch.
         if (Build.VERSION.SDK_INT in Build.VERSION_CODES.S..Build.VERSION_CODES.S_V2) {
-            val backup = wakeIntent(BACKUP_REQUEST)
-            if (wanted.ringAt != null && isExact) {
-                manager?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, wanted.ringAt, backup)
-            } else {
-                manager?.cancel(backup)
-            }
+            val deadlines = wanted.takeIf { isExact }
+            backup(RING_BACKUP_REQUEST, AlarmManager.RTC_WAKEUP, deadlines?.ringAt)
+            backup(QUIET_BACKUP_REQUEST, AlarmManager.ELAPSED_REALTIME_WAKEUP, deadlines?.quietAt)
         }
         when {
             wanted.ringAt == null -> manager?.cancel(ring)
@@ -56,6 +54,15 @@ internal class WakeUps(private val context: Context) {
             wanted.quietAt == null -> manager?.cancel(quiet)
             isExact -> manager?.setExactAndAllowWhileIdle(elapsed, wanted.quietAt, quiet)
             else -> manager?.setAndAllowWhileIdle(elapsed, wanted.quietAt, quiet)
+        }
+    }
+
+    private fun backup(request: Int, type: Int, at: Long?) {
+        val intent = wakeIntent(request)
+        if (at == null) {
+            manager?.cancel(intent)
+        } else {
+            manager?.setAndAllowWhileIdle(type, at, intent)
         }
     }
 

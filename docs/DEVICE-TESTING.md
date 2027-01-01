@@ -45,7 +45,7 @@ No automated test can show that a device wakes up. Check these on a real BOOX No
 
 ## Android 17 background audio
 
-Use a disposable API 37 emulator. Save the initial `mHardeningOverride` from `adb -s SERIAL shell dumpsys audio`. Check `adb -s SERIAL shell cmd audio` for the commands this image supports. A successful exit alone does not confirm a mode change.
+Use a disposable API 37 emulator. Record whether full-screen access is allowed in Settings and save the initial `mHardeningOverride` from `adb -s SERIAL shell dumpsys audio`. Check `adb -s SERIAL shell cmd audio` for the commands this image supports. A successful exit alone does not confirm a mode change.
 
 1. Start with the default policy. On the Android 17 release image, `adb -s SERIAL shell cmd audio clear-hardening` restores it. Verify `mHardeningOverride=0` in the audio dump.
 2. Start a short timer, leave the app and switch off the screen. Test with full-screen access allowed and denied. Check the effective permission in Settings. A package-level denial can be overridden by a UID grant. For the denied case verify the display stays asleep with `adb -s SERIAL shell dumpsys power` and confirm the ringing screen never opened. Record the alarm player’s state, any mute reason and the sound you actually hear. A running service alone cannot confirm sound.

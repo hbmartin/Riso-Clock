@@ -169,7 +169,12 @@ private fun Context.postStandIn(ringing: RingingNow, channel: String) {
         ?.notification
     val targets = ringing.targets.joinToString()
     // Android stops an insistent sound on an OnlyAlertOnce update, even if nothing audible changed.
-    if (previous?.channelId == channel && previous.extras.getString(ALERT_TARGETS) == targets) return
+    if (previous?.channelId == channel &&
+        previous.extras.getString(ALERT_TARGETS) == targets &&
+        previous.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() == ringTitle(ringing)
+    ) {
+        return
+    }
     if (previous != null && previous.channelId != channel) clearStandIn()
     val notification = ringNotification(ringing = ringing, channel = channel)
     notification.extras.putString(ALERT_TARGETS, targets)
@@ -180,6 +185,13 @@ private fun Context.postStandIn(ringing: RingingNow, channel: String) {
 /** Takes away the notification that stood in for the service. The service removes its own. */
 internal fun Context.clearStandIn() = NotificationManagerCompat.from(this).cancel(STAND_IN)
 
+private val RingingNow.isTimer: Boolean get() = alarms.isEmpty() && timers.isNotEmpty()
+
+private fun Context.ringTitle(ringing: RingingNow): String =
+    ringing.alarms.firstOrNull { it.label.isNotEmpty() }?.label
+        ?: ringing.timers.firstOrNull { it.label.isNotEmpty() }?.label
+        ?: getString(if (ringing.isTimer) R.string.timer_done else R.string.alarm)
+
 /** The notification that opens the ringing page over the lock screen, or offers its buttons above another app. */
 internal fun Context.ringNotification(ringing: RingingNow, channel: String = RINGING_CHANNEL): Notification {
     val open = PendingIntent.getActivity(
@@ -188,11 +200,10 @@ internal fun Context.ringNotification(ringing: RingingNow, channel: String = RIN
         Intent(this, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
-    val isTimer = ringing.alarms.isEmpty() && ringing.timers.isNotEmpty()
-    val label = (ringing.alarms.map { it.label } + ringing.timers.map { it.label }).firstOrNull(String::isNotEmpty)
+    val isTimer = ringing.isTimer
     val builder = NotificationCompat.Builder(this, channel)
         .setSmallIcon(if (isTimer) R.drawable.ic_timer else R.drawable.ic_alarm)
-        .setContentTitle(label ?: getString(if (isTimer) R.string.timer_done else R.string.alarm))
+        .setContentTitle(ringTitle(ringing))
         .setContentText(timeText.time(ZonedDateTime.now()))
         .setCategory(NotificationCompat.CATEGORY_ALARM)
         .setPriority(NotificationCompat.PRIORITY_MAX)

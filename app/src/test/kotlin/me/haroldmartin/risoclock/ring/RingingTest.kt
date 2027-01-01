@@ -46,6 +46,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowMediaPlayer
 import org.robolectric.shadows.util.DataSource
@@ -371,5 +372,46 @@ class RingingTest {
         assertTrue(notices.allNotifications.isEmpty())
         assertFalse(app.showStandIn(beforeStop, Settings()))
         assertTrue(notices.allNotifications.isEmpty())
+    }
+
+    @Test
+    @Config(sdk = [31, 32])
+    fun exactAccessCanBeLostWhileOnlyAnAutoStopIsPending() {
+        change { now ->
+            val timer = withNewTimer(length = MINUTE, now = now).timers.single()
+            copy(timers = listOf(timer.copy(state = ended(now))), lastId = timer.id)
+        }
+        val stops = alarms.scheduledAlarms
+        assertEquals(2, stops.size)
+        assertTrue(stops.all { it.getType() == AlarmManager.ELAPSED_REALTIME_WAKEUP && it.isAllowWhileIdle })
+        assertEquals(1, stops.map { it.triggerAtMs }.distinct().size)
+        assertEquals(1, stops.count { it.windowLengthMs == 0L })
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        change { this }
+        assertTrue(alarms.scheduledAlarms.single().windowLengthMs != 0L)
+        change { withStopped(ringingNow.targets) }
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun aBackupRefreshesItsTitleWithoutChangingItsActions() {
+        ringAlarm()
+        app.showStandIn(latest.ringingNow, Settings())
+        val first = notices.allNotifications.single()
+        change { copy(alarms = alarms.map { it.copy(label = "New label") }) }
+        app.showStandIn(latest.ringingNow, Settings())
+        val updated = notices.allNotifications.single()
+        assertEquals("New label", updated.title)
+        assertEquals(first.actions.last().actionIntent, updated.actions.last().actionIntent)
+    }
+
+    @Test
+    fun aTimerWithAnUnknownDeadlineOmitsTheEndTime() {
+        change { now ->
+            val timer = withNewTimer(length = MINUTE, now = now).timers.single()
+            copy(timers = listOf(timer.copy(state = TimerState.Unanswered(0))), lastId = timer.id)
+        }
+        val notice = requireNotNull(shown("unanswered"))
+        assertEquals(app.getString(R.string.timer_done), notice.extras.getString(Notification.EXTRA_TEXT))
     }
 }
