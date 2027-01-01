@@ -21,7 +21,7 @@ The minimum device API is 29. The target is 37. The compiler needs the 37.1 plat
 | Package | What it holds |
 | --- | --- |
 | (root) | `App` shows the pages, the tab bar and the way back. `MainActivity` collects state and passes it down. `ClockApp` owns the two files the app keeps. |
-| `look` | The theme, icons, tab bar, bands, tick ring, dial and the clocks that make a page change. |
+| `look` | The theme, icons, tab bar, bands, dial and the clocks that make a page change. |
 | `clock`, `world` | The faces, the time in words, cities, daylight and the day strips. |
 | `schedule` | Alarms, timers and the stopwatch as plain Kotlin without Android. |
 | `ring` | Wake-ups, sound, notifications, the ringing page and permissions. |

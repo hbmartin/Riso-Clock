@@ -22,11 +22,11 @@ import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoButtonEmphasis
 import me.haroldmartin.riso.RisoPaging
 import me.haroldmartin.riso.RisoTheme
+import me.haroldmartin.riso.RisoTickRing
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.FittedText
 import me.haroldmartin.risoclock.look.IconLabel
 import me.haroldmartin.risoclock.look.Page
-import me.haroldmartin.risoclock.look.TickRing
 import me.haroldmartin.risoclock.look.digitStyle
 import me.haroldmartin.risoclock.look.isTabletSized
 import me.haroldmartin.risoclock.schedule.Moment
@@ -53,12 +53,12 @@ internal fun StopwatchPage(
             verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.large),
         ) {
             val isTablet = isTabletSized()
-            TickRing(inked = display.ticks(now), modifier = Modifier.size(if (isTablet) 460.dp else 270.dp)) {
+            RisoTickRing(filled = display.ticks(now), modifier = Modifier.size(if (isTablet) 460.dp else 270.dp)) {
                 FittedText(
                     text = stopwatchText(millis = total, isExact = !display.isRunning && total > 0),
                     style = digitStyle(64.sp).copy(textAlign = TextAlign.Center),
                     largest = if (isTablet) 112.sp else 64.sp,
-                    modifier = Modifier.padding(horizontal = 34.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
             Buttons(stopwatch = display, hasStarted = total > 0, actions = actions, isReady = stopwatch != null)

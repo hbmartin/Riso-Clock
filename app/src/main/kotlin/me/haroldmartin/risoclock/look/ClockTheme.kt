@@ -1,5 +1,6 @@
 package me.haroldmartin.risoclock.look
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -71,7 +72,11 @@ internal fun ClockTheme(choice: ThemeChoice, content: @Composable () -> Unit) {
         colors = choice.palette(),
         typography = typography,
         borders = RisoBorders(standard = 1.5.dp, strong = 2.5.dp),
-        shapes = RisoShapes(surface = RoundedCornerShape(15.dp), control = RoundedCornerShape(10.dp)),
+        shapes = RisoShapes(
+            surface = RoundedCornerShape(15.dp),
+            control = RoundedCornerShape(10.dp),
+            switch = CircleShape,
+        ),
         layout = layout,
         content = content,
     )
