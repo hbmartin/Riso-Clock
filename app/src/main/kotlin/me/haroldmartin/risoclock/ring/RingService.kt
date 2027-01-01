@@ -67,13 +67,10 @@ internal class RingService : LifecycleService() {
         lifecycleScope.launch {
             val settings = clock.settings.settings.catch { emit(Settings()) }
             combine(alert.filterNotNull(), settings) { current, choices ->
-                if (current.isForeground) {
-                    current.ringing.voice(choices)
-                } else {
-                    if (current == alert.value && showStandIn(current.ringing, choices)) {
-                        stopSelf(lastStart.value)
-                    }
-                    null
+                when {
+                    current.isForeground -> current.ringing.voice(choices)
+                    current != alert.value -> null
+                    else -> voiceBehind(current.ringing, choices)
                 }
             }
                 .distinctUntilChanged()
@@ -101,6 +98,14 @@ internal class RingService : LifecycleService() {
     private suspend fun catchUp() {
         clock.engine.catchUp()
         if (clock.engine.problem.value == StoreProblem.CannotRead) follow(RingingNow())
+    }
+
+    // The system may cut off sound from the background, so a notification that rings by itself takes the service's
+    // place. Where the user would not notice it, the service is all that is left.
+    private fun voiceBehind(ringing: RingingNow, choices: Settings): Voice? {
+        val standIn = showStandIn(ringing, choices)
+        if (standIn == StandIn.Ringing) stopSelf(lastStart.value)
+        return ringing.voice(choices).takeIf { standIn == StandIn.Unnoticed }
     }
 
     private fun follow(now: RingingNow) {
@@ -151,16 +156,29 @@ internal class RingService : LifecycleService() {
 private fun Context.newWakeLock(): PowerManager.WakeLock? =
     getSystemService<PowerManager>()?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG)
 
+/** What became of the notification that rings in place of the service. */
+internal enum class StandIn {
+    /** Something else rings by now, or nothing does, so it was not shown. */
+    Stale,
+
+    /** It rings by itself, and nothing else has to. */
+    Ringing,
+
+    /** The user would not notice it, because notifications are off or its channel is silenced. */
+    Unnoticed,
+}
+
 /**
  * Rings in place of the service with a notification that repeats its own sound until it is answered. It opens the
- * ringing page, from where the service may start. Returns false if the request has become stale.
+ * ringing page, from where the service may start.
  */
-internal fun Context.showStandIn(ringing: RingingNow, settings: Settings): Boolean {
+internal fun Context.showStandIn(ringing: RingingNow, settings: Settings): StandIn {
     // A settings update can reach the service after Stop cleared the notification but before follow sees it.
-    if (ringing.isQuiet || ringing != clock.engine.ringing) return false
+    if (ringing.isQuiet || ringing != clock.engine.ringing) return StandIn.Stale
     val isSilent = ringing.voice(settings)?.sound == Sound.Silent
-    postStandIn(ringing, if (isSilent) RINGING_CHANNEL else BACKUP_CHANNEL)
-    return true
+    val channel = if (isSilent) RINGING_CHANNEL else BACKUP_CHANNEL
+    postStandIn(ringing, channel)
+    return if (isNoticedOn(channel)) StandIn.Ringing else StandIn.Unnoticed
 }
 
 private fun Context.postStandIn(ringing: RingingNow, channel: String) {
