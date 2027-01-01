@@ -7,6 +7,7 @@ import me.haroldmartin.risoclock.settings.Settings
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.time.zone.ZoneOffsetTransition
@@ -82,8 +83,9 @@ private fun rowOf(city: City, standing: Standing, local: ZonedDateTime, here: Zo
 
 /** Every actual local hour in the shared day, including both occurrences of a repeated hour. */
 internal fun StripDay.hoursIn(city: ZoneId): List<Instant> {
-    val first = start.atZone(city).toLocalDateTime().truncatedTo(ChronoUnit.HOURS)
-    val last = end.atZone(city).toLocalDateTime()
+    // A rollback can put an in-range hour outside the local times at either boundary.
+    val first = start.atOffset(ZoneOffset.MIN).toLocalDateTime().truncatedTo(ChronoUnit.HOURS)
+    val last = end.atOffset(ZoneOffset.MAX).toLocalDateTime()
     return generateSequence(first) { it.plusHours(1) }.takeWhile { it <= last }
         .flatMap { local -> city.rules.getValidOffsets(local).map { offset -> local.toInstant(offset) } }
         .filter { it in start..end }

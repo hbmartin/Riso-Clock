@@ -124,4 +124,15 @@ class WorldTest {
             }
         }
     }
+
+    @Test
+    fun aRollbackAcrossEitherDayBoundaryKeepsEveryHour() {
+        val city = ZoneId.of("Antarctica/Troll")
+        val midnight = Instant.parse("2026-10-25T00:00:00Z")
+        for (start in listOf(midnight, midnight.minusSeconds(23 * 3600L))) {
+            val hours = (0L..24L).map { start.plusSeconds(it * 3600) }
+            val day = StripDay(start, hours.last())
+            assertEquals(hours, day.hoursIn(city))
+        }
+    }
 }
