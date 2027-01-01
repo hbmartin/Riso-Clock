@@ -40,9 +40,9 @@ Riso Clock is an offline clock for any Android device with an e-ink screen. It h
 
 - Type a length or tap a recent one. The most recent choice comes first. Default lengths fill any space left. Several timers can run at once.
 - Above one minute the digits and ring change together at whole minutes. At 60 seconds the ring refills. Each tick now represents one second. Paused timers show the exact time left.
-- A timer that nobody answers stops at the shared ringing limit and says so.
+- A timer that nobody answers stops at the shared ringing limit and says so. If a restart loses the deadline because the device clock was never set, the timer stays visible as unanswered without an end time.
 - The stopwatch shows whole seconds while it runs and hundredths when it stops. It keeps laps and shares them as text.
-- After a restart the stopwatch estimates downtime once from the device clock, then resumes counting elapsed time. If the clock shows a plausible but incorrect time at startup, the estimate can be wrong. Later clock changes leave the running total and recorded laps alone.
+- After a restart the stopwatch estimates downtime once from the device clock, then resumes counting elapsed time. If the clock shows a plausible but incorrect time at startup, the estimate can be wrong. Later clock changes leave the running total and recorded laps alone. If the clock was unset both when the stopwatch ran and when the device restarted, it resumes from the last saved total once the clock is set.
 
 ## When storage fails
 

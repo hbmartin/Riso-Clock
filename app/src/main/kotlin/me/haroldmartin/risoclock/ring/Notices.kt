@@ -19,6 +19,7 @@ import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.Notice
+import me.haroldmartin.risoclock.schedule.hasWallTime
 import me.haroldmartin.risoclock.schedule.target
 import java.time.ZoneId
 import java.util.Locale
@@ -180,7 +181,13 @@ private fun Context.build(notice: Notice): Notification {
 
         is Notice.UnansweredTimer -> builder.setAutoCancel(true)
             .setContentTitle(notice.label.ifEmpty { getString(R.string.timer) })
-            .setContentText(getString(R.string.ended_at, time(notice.end)))
+            .setContentText(
+                if (hasWallTime(notice.end)) {
+                    getString(R.string.ended_at, time(notice.end))
+                } else {
+                    getString(R.string.timer_done)
+                },
+            )
             .setDeleteIntent(
                 RingReceiver.intent(
                     context = this,

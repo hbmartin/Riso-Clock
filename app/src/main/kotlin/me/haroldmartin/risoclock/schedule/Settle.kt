@@ -43,8 +43,12 @@ internal fun Schedule.available(now: Moment): Schedule = if (now.isClockSet) {
 }
 
 private fun Timer.settled(now: Moment): Timer {
-    val end = deadline?.takeIf { it.isUsable(now) }?.rebased(now) ?: return this
+    val saved = deadline ?: return this
+    // Wait for the current clock. A deadline saved without a clock on a previous boot can never be recovered.
+    val end = saved.takeIf { it.isUsable(now) }?.rebased(now)
     return when {
+        end == null && !now.isClockSet -> this
+        end == null -> copy(state = TimerState.Unanswered(saved.wall))
         !end.hasPassed(now) -> copy(state = TimerState.Running(end))
         -end.millisFrom(now) < now.silence.toMillis() -> copy(state = TimerState.Ringing(end))
         else -> copy(state = TimerState.Unanswered(end.wall))
@@ -64,8 +68,11 @@ private fun Ring.settled(now: Moment): Ring {
     return copy(state = next)
 }
 
-private fun Ring.hasRungOut(now: Moment): Boolean =
-    state is Ringing && state.since.isUsable(now) && -state.since.millisFrom(now) >= now.silence.toMillis()
+private fun Ring.hasRungOut(now: Moment): Boolean = when {
+    !deadline.isUsable(now) -> now.isClockSet
+    state is Ringing -> -state.since.millisFrom(now) >= now.silence.toMillis()
+    else -> false
+}
 
 // A one-time alarm is over once it has been stopped or missed.
 private fun Schedule.unanswered(over: List<Ring>): Schedule {

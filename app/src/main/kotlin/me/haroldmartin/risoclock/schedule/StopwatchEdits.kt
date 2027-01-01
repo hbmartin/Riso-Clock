@@ -7,13 +7,12 @@ internal fun Stopwatch.total(now: Moment): Long {
     return maxOf(counted - since.coerceAtMost(0), laps.lastOrNull() ?: 0)
 }
 
-/** Count time spent off once, then ignore wall-clock changes until the next boot. */
-internal fun Stopwatch.settled(now: Moment): Stopwatch =
-    if (start != null && start.boot != now.boot && now.isClockSet) {
-        copy(counted = total(now), start = now.stamp())
-    } else {
-        this
-    }
+/** Count downtime once. Keep the wall time for the next restart in sync without changing elapsed time. */
+internal fun Stopwatch.settled(now: Moment): Stopwatch = when {
+    start == null -> this
+    start.boot != now.boot && !now.isClockSet -> this
+    else -> copy(counted = total(now), start = now.stamp())
+}
 
 internal fun Stopwatch.started(now: Moment): Stopwatch = if (isRunning) this else copy(start = now.stamp())
 

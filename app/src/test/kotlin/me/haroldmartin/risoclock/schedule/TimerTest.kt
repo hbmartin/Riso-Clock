@@ -150,8 +150,36 @@ class TimerTest {
         assertEquals(120_000, clock.schedule.stopwatch.total(clock.now))
         clock.change { now -> copy(stopwatch = stopwatch.withLap(now)) }
         assertEquals(listOf(90_000L, 30_000L), clock.schedule.stopwatch.lapLengths)
-        clock.restart()
+        clock.restart(downFor = 1.minutes)
         clock.pass(1.seconds)
-        assertEquals(121_000, clock.schedule.stopwatch.total(clock.now))
+        assertEquals(181_000, clock.schedule.stopwatch.total(clock.now))
+    }
+
+    @Test
+    fun anUnsetClockAtTheStartCannotAddDecadesToTheStopwatch() {
+        val clock = Clockwork("1970-01-01T01:00")
+        clock.change { now -> copy(stopwatch = stopwatch.started(now)) }
+        clock.pass(30.seconds)
+        clock.change { now -> copy(stopwatch = stopwatch.withLap(now)) }
+        clock.pass(10.seconds)
+        clock.restart()
+        clock.setClock("2026-03-10T06:00")
+        clock.pass(1.seconds)
+        assertEquals(41_000, clock.schedule.stopwatch.total(clock.now))
+        assertEquals(listOf(30_000L), clock.schedule.stopwatch.laps)
+    }
+
+    @Test
+    fun aTimerWithNoRecoverableDeadlineRemainsVisibleAndCannotRingLate() {
+        val clock = Clockwork("1970-01-01T01:00")
+        clock.start(5)
+        val end = (clock.timer().state as TimerState.Running).end
+        clock.restart()
+        assertTrue(clock.schedule.available(clock.now).timers.isEmpty())
+        clock.setClock("2026-03-10T06:00")
+        assertFalse(end.isUsable(clock.now))
+        assertEquals(TimerState.Unanswered(end.wall), clock.timer().state)
+        assertEquals(null, clock.schedule.wanted(clock.now).ringAt)
+        assertTrue(clock.schedule.wanted(clock.now).notices.single() is Notice.UnansweredTimer)
     }
 }

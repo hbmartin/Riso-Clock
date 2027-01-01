@@ -7,6 +7,7 @@ import java.time.Instant
 import java.time.ZoneId
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Stopwatch
+import me.haroldmartin.risoclock.schedule.settled
 import me.haroldmartin.risoclock.schedule.started
 import me.haroldmartin.risoclock.schedule.stopped
 import me.haroldmartin.risoclock.schedule.withLap
@@ -49,5 +50,18 @@ class StopwatchTest {
         assertEquals(250L, run.nextChange(now.after(4_750)))
         assertEquals(4, run.ticks(now.after(4_750)))
         assertEquals(0, run.ticks(now.after(60_000)))
+    }
+
+    @Test
+    fun catchingUpAfterAClockChangeRestartsTheBeat() {
+        val before = now.copy(wall = Instant.parse("2026-03-10T06:00:00Z"))
+        val running = Stopwatch().started(before)
+        val afterBoot = now.copy(boot = 2)
+        val waiting = running.settled(afterBoot)
+        assertNull(waiting.nextChange(afterBoot))
+        val corrected = afterBoot.copy(wall = before.wall.plusMillis(12_750))
+        val resumed = waiting.settled(corrected)
+        assertEquals(corrected.boot, resumed.start?.boot)
+        assertEquals(250L, resumed.nextChange(corrected))
     }
 }
