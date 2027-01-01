@@ -39,14 +39,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.haroldmartin.riso.RisoButton
-import me.haroldmartin.riso.RisoButtonEmphasis
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.look.DiscButton
 import me.haroldmartin.risoclock.look.FittedText
-import me.haroldmartin.risoclock.look.IconLabel
 import me.haroldmartin.risoclock.look.LineIcon
 import me.haroldmartin.risoclock.look.digitStyle
 import me.haroldmartin.risoclock.look.isLowWindow
+import me.haroldmartin.risoclock.look.mainDisc
 
 private const val DIGITS = 6
 private const val PAIR = 2
@@ -109,12 +109,13 @@ internal fun Keypad(
             ) { LineIcon(R.drawable.ic_backspace, size = 28.dp) }
         }
         val length = entry.toLength()
-        RisoButton(
+        DiscButton(
+            icon = R.drawable.ic_play,
+            text = stringResource(R.string.start),
             onClick = { onStart?.invoke(length) },
-            modifier = Modifier.padding(top = RisoTheme.spacing.extraSmall).heightIn(min = 52.dp).widthIn(min = 200.dp),
-            enabled = length > 0 && onStart != null,
-            emphasis = RisoButtonEmphasis.Strong,
-        ) { IconLabel(icon = R.drawable.ic_play, text = stringResource(R.string.start)) }
+            disc = mainDisc(),
+            isEnabled = length > 0 && onStart != null,
+        )
     }
 }
 

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -18,13 +17,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.haroldmartin.riso.RisoButton
-import me.haroldmartin.riso.RisoButtonEmphasis
 import me.haroldmartin.riso.RisoPaging
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.look.Disc
+import me.haroldmartin.risoclock.look.DiscButton
 import me.haroldmartin.risoclock.look.FittedText
-import me.haroldmartin.risoclock.look.IconLabel
 import me.haroldmartin.risoclock.look.Page
 import me.haroldmartin.risoclock.look.TickRing
 import me.haroldmartin.risoclock.look.digitStyle
@@ -70,27 +68,28 @@ internal fun StopwatchPage(
 @Composable
 private fun Buttons(stopwatch: Stopwatch, hasStarted: Boolean, actions: StopwatchActions, isReady: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(RisoTheme.spacing.medium)) {
-        val size = Modifier.heightIn(min = 60.dp).widthIn(min = 130.dp)
         if (stopwatch.isRunning) {
-            RisoButton(onClick = actions::lap, modifier = size) {
-                IconLabel(icon = R.drawable.ic_lap, text = stringResource(R.string.lap))
-            }
-            RisoButton(onClick = actions::stop, modifier = size, emphasis = RisoButtonEmphasis.Strong) {
-                IconLabel(icon = R.drawable.ic_pause, text = stringResource(R.string.stop))
-            }
+            DiscButton(icon = R.drawable.ic_pause, text = stringResource(R.string.stop), onClick = actions::stop)
+            DiscButton(
+                icon = R.drawable.ic_lap,
+                text = stringResource(R.string.lap),
+                onClick = actions::lap,
+                disc = Disc.Side,
+            )
         } else {
-            if (hasStarted) {
-                RisoButton(onClick = actions::reset, modifier = size) {
-                    IconLabel(icon = R.drawable.ic_reset, text = stringResource(R.string.reset))
-                }
-            }
-            RisoButton(
+            DiscButton(
+                icon = R.drawable.ic_play,
+                text = stringResource(R.string.start),
                 onClick = actions::start,
-                enabled = isReady,
-                modifier = size,
-                emphasis = RisoButtonEmphasis.Strong,
-            ) {
-                IconLabel(icon = R.drawable.ic_play, text = stringResource(R.string.start))
+                isEnabled = isReady,
+            )
+            if (hasStarted) {
+                DiscButton(
+                    icon = R.drawable.ic_reset,
+                    text = stringResource(R.string.reset),
+                    onClick = actions::reset,
+                    disc = Disc.Side,
+                )
             }
         }
     }

@@ -20,17 +20,17 @@ import me.haroldmartin.riso.rememberRisoScaffoldPagingState
 internal fun Page(
     topBar: @Composable () -> Unit,
     paging: RisoPaging,
-    modifier: Modifier = Modifier,
+    bottomBar: (@Composable () -> Unit)? = null,
     spacing: Dp = RisoTheme.spacing.medium,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pages = rememberRisoScaffoldPagingState()
     RisoPageKeys(pager = pages.primary, enabled = paging.keys)
     RisoScaffold(
-        modifier = modifier,
         paging = paging,
         pagingState = pages,
         topBar = topBar,
+        bottomBar = bottomBar,
         primaryPane = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
         },

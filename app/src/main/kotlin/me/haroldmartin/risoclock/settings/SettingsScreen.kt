@@ -15,7 +15,6 @@ import me.haroldmartin.riso.RisoRadioGroup
 import me.haroldmartin.riso.RisoSectionHeading
 import me.haroldmartin.riso.RisoSelectField
 import me.haroldmartin.riso.RisoStepper
-import me.haroldmartin.riso.RisoSwitchRow
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.RisoValueRow
 import me.haroldmartin.risoclock.R
@@ -26,6 +25,7 @@ import me.haroldmartin.risoclock.alarm.fadeText
 import me.haroldmartin.risoclock.alarm.title
 import me.haroldmartin.risoclock.look.Band
 import me.haroldmartin.risoclock.look.DayShares
+import me.haroldmartin.risoclock.look.PillSwitchRow
 
 private val silenceRange = 1..60
 private const val SAMPLE_SUNRISE = 0.28f
@@ -108,10 +108,10 @@ private fun LookSettings(settings: Settings, isEnabled: Boolean, onUpdate: (Sett
             Band(choice = choice, day = sampleDay)
         }
     }
-    RisoSwitchRow(
-        checked = settings.isHardwarePagingEnabled,
-        onCheckedChange = { isChecked -> onUpdate { copy(isHardwarePagingEnabled = isChecked) } },
-        enabled = isEnabled,
+    PillSwitchRow(
+        isOn = settings.isHardwarePagingEnabled,
+        onChange = { isChecked -> onUpdate { copy(isHardwarePagingEnabled = isChecked) } },
+        isEnabled = isEnabled,
     ) { Text(stringResource(R.string.hardware_paging)) }
     Text(stringResource(R.string.paging_hint), style = RisoTheme.typography.supporting)
 }

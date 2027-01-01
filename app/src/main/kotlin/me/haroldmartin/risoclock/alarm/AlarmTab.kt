@@ -10,15 +10,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import me.haroldmartin.riso.RisoGlyph
-import me.haroldmartin.riso.RisoGlyphKind
-import me.haroldmartin.riso.RisoIconButton
 import me.haroldmartin.risoclock.AppActions
 import me.haroldmartin.risoclock.AppState
 import me.haroldmartin.risoclock.Navigator
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.Route
+import me.haroldmartin.risoclock.look.AddIcon
 import me.haroldmartin.risoclock.look.TabBar
+import me.haroldmartin.risoclock.look.isShortWindow
 import me.haroldmartin.risoclock.page
 import me.haroldmartin.risoclock.schedule.Alarm
 import me.haroldmartin.risoclock.schedule.CityClock
@@ -109,9 +108,7 @@ internal fun AlarmTab(state: AppState, actions: AppActions, desk: AlarmDesk, nav
             ),
             topBar = {
                 TabBar(tab = Tab.Alarm, navigator = navigator) {
-                    RisoIconButton(onClick = list::add, contentDescription = stringResource(R.string.add_alarm)) {
-                        RisoGlyph(RisoGlyphKind.Plus)
-                    }
+                    if (isShortWindow()) AddIcon(text = stringResource(R.string.add_alarm), onClick = list::add)
                 }
             },
         )

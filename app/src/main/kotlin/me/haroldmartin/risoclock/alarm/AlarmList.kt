@@ -24,12 +24,12 @@ import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoEmptyState
 import me.haroldmartin.riso.RisoGlyphKind
 import me.haroldmartin.riso.RisoLink
-import me.haroldmartin.riso.RisoSwitch
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.risoClickable
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.PageContext
 import me.haroldmartin.risoclock.look.PagedList
+import me.haroldmartin.risoclock.look.PillSwitch
 import me.haroldmartin.risoclock.look.digitStyle
 import me.haroldmartin.risoclock.look.digits
 import me.haroldmartin.risoclock.look.half
@@ -135,9 +135,9 @@ private fun AlarmRow(alarm: Alarm, state: AlarmsState, page: PageContext, action
                 AlarmPlan(alarm = alarm, state = state, page = page, actions = actions)
             }
             val switchLabel = stringResource(R.string.alarm_at, page.text.time(alarm.time))
-            RisoSwitch(
-                checked = alarm.isEnabled,
-                onCheckedChange = { isEnabled -> actions.switch(id = alarm.id, isEnabled = isEnabled) },
+            PillSwitch(
+                isOn = alarm.isEnabled,
+                onChange = { isEnabled -> actions.switch(id = alarm.id, isEnabled = isEnabled) },
                 modifier = Modifier.semantics { contentDescription = switchLabel },
             )
         }

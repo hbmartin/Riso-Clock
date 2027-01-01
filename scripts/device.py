@@ -183,7 +183,7 @@ class Device:
 
     def launch(self):
         base, namespace, _, _ = coordinates()
-        package = base + '.debug'
+        package = base + '.looka'
         apk = apk_in('debug')
         badging, _ = inspect(apk, package)
         require(f"launchable-activity: name='{namespace}.MainActivity'" in badging, 'Unexpected launcher')

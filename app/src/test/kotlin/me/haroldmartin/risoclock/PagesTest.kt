@@ -26,6 +26,7 @@ import me.haroldmartin.risoclock.schedule.Schedule
 import me.haroldmartin.risoclock.schedule.StoreProblem
 import me.haroldmartin.risoclock.schedule.at
 import me.haroldmartin.risoclock.schedule.withAlarm
+import me.haroldmartin.risoclock.schedule.withNewTimer
 import me.haroldmartin.risoclock.schedule.withSkipped
 import me.haroldmartin.risoclock.schedule.withSwitched
 import me.haroldmartin.risoclock.settings.Settings
@@ -94,9 +95,9 @@ class PagesTest {
     @Test
     fun aNewAlarmStartsAtSevenAndCountsOnlyOnceSaved() {
         open(Tab.Alarm)
-        tapIcon("Add alarm")
+        tap("Add alarm")
         assertTrue(schedule.alarms.isEmpty())
-        ui.onNodeWithText("Mon").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Monday").performScrollTo().performClick()
         tap("Save")
         assertEquals(listOf(at(7)), schedule.alarms.map(Alarm::minuteOfDay))
         assertEquals(listOf(setOf(DayOfWeek.MONDAY)), schedule.alarms.map(Alarm::weekdays))
@@ -147,7 +148,7 @@ class PagesTest {
     fun theKeypadTypesALength() {
         open(Tab.Timer)
         listOf("1", "3", "0").forEach(::tap)
-        tap("Start")
+        tapIcon("Start")
         assertEquals(listOf(90_000L), schedule.timers.map { it.length })
     }
 
@@ -170,15 +171,29 @@ class PagesTest {
         ui.onNodeWithText("Alarm").assertIsDisplayed()
     }
 
+    // Half of a split screen: the list needs the height that the disc for adding takes elsewhere.
+    @Test
+    @Config(qualifiers = "w360dp-h360dp")
+    fun aShortWindowStillShowsWhatIsThere() {
+        actions.change { now -> withAlarm(Alarm(minuteOfDay = at(6, 45)), now).withNewTimer(length = 300_000, now = now) }
+        open(Tab.Alarm)
+        ui.onNodeWithText("06:45").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Add alarm").assertIsDisplayed()
+        tap("Timer")
+        ui.onNodeWithText("Add label").assertIsDisplayed()
+        tapIcon("Add timer")
+        ui.onNodeWithText("Cancel").assertIsDisplayed()
+    }
+
     @Test
     fun unreadableDataLeavesTheTypedTimerIntactForRetry() {
         problem = StoreProblem.CannotRead
         open(Tab.Timer)
         listOf("1", "3", "0").forEach(::tap)
-        ui.onNodeWithText("Start").assertIsNotEnabled()
+        ui.onNodeWithContentDescription("Start").assertIsNotEnabled()
         assertTrue(schedule.timers.isEmpty())
         tap("Retry")
-        tap("Start")
+        tapIcon("Start")
         assertEquals(90_000L, schedule.timers.single().length)
     }
 
@@ -198,7 +213,7 @@ class PagesTest {
     fun retryMakesTheExistingAlarmDraftSavable() {
         problem = StoreProblem.CannotRead
         open(Tab.Alarm)
-        tapIcon("Add alarm")
+        tap("Add alarm")
         tap("08")
         ui.onNodeWithText("Save").assertIsNotEnabled()
         tap("Retry")

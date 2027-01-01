@@ -2,20 +2,25 @@ package me.haroldmartin.risoclock.look
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,12 +84,9 @@ internal fun AppTabs(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier 
 
 @Composable
 private fun AppTab(tab: Tab, isSelected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RisoTheme.shapes.control
-    val border = Modifier.border(RisoTheme.borders.strong, RisoTheme.colors.outline, shape)
-    val outline = if (isSelected) border else Modifier
     Column(
         modifier = modifier
-            .risoFocusRing(outline = shape)
+            .risoFocusRing()
             .selectable(
                 selected = isSelected,
                 interactionSource = null,
@@ -92,14 +94,13 @@ private fun AppTab(tab: Tab, isSelected: Boolean, onSelect: () -> Unit, modifier
                 role = Role.Tab,
                 onClick = onSelect,
             )
-            .then(outline)
             .heightIn(min = 58.dp)
             .padding(horizontal = 3.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(space = 2.dp, alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val isTablet = isTabletSized()
-        LineIcon(tab.icon, size = if (isTablet) 30.dp else 24.dp)
+        PillIcon(icon = tab.icon, isSelected = isSelected, isTablet = isTablet)
         Text(
             text = stringResource(tab.title),
             style = RisoTheme.typography.supporting,
@@ -108,6 +109,23 @@ private fun AppTab(tab: Tab, isSelected: Boolean, onSelect: () -> Unit, modifier
             maxLines = 1,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+// A solid pill of ink stands behind the icon of the tab that is open.
+@Composable
+private fun PillIcon(@DrawableRes icon: Int, isSelected: Boolean, isTablet: Boolean) {
+    val pill = Modifier.background(color = RisoTheme.colors.content, shape = CircleShape)
+    val color = if (isSelected) RisoTheme.colors.surface else RisoTheme.colors.content
+    Box(
+        modifier = Modifier
+            .size(width = if (isTablet) 72.dp else 52.dp, height = if (isTablet) 38.dp else 30.dp)
+            .then(if (isSelected) pill else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides color) {
+            LineIcon(icon, size = if (isTablet) 30.dp else 24.dp)
+        }
     }
 }
 

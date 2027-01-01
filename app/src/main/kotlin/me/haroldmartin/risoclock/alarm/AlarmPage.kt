@@ -2,9 +2,13 @@
 
 package me.haroldmartin.risoclock.alarm
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.haroldmartin.riso.RisoEmptyState
@@ -13,7 +17,10 @@ import me.haroldmartin.riso.RisoPane
 import me.haroldmartin.riso.RisoScaffold
 import me.haroldmartin.riso.RisoUndoBar
 import me.haroldmartin.risoclock.R
+import me.haroldmartin.risoclock.look.DiscButton
 import me.haroldmartin.risoclock.look.PageContext
+import me.haroldmartin.risoclock.look.isShortWindow
+import me.haroldmartin.risoclock.look.mainDisc
 import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.Alarm
 import me.haroldmartin.risoclock.schedule.CityClock
@@ -77,7 +84,7 @@ internal fun AlarmPage(
                     )
                 }
             },
-            primaryPane = { AlarmList(state = state, page = page, actions = actions) },
+            primaryPane = { ListPane(state = state, page = page, actions = actions) },
             secondaryPane = {
                 if (state.draft == null) {
                     RisoEmptyState(message = stringResource(R.string.choose_alarm))
@@ -95,5 +102,21 @@ internal fun AlarmPage(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ListPane(state: AlarmsState, page: PageContext, actions: AlarmActions) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.weight(1f)) { AlarmList(state = state, page = page, actions = actions) }
+        // An empty list has a button of its own, and a short window has one in its top bar.
+        if (state.schedule.alarms.isNotEmpty() && !isShortWindow()) {
+            DiscButton(
+                icon = R.drawable.ic_plus,
+                text = stringResource(R.string.add_alarm),
+                onClick = actions::add,
+                disc = mainDisc(),
+            )
+        }
     }
 }
