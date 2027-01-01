@@ -16,11 +16,10 @@ internal val Alarm.time: LocalTime
 
 internal fun Alarm.zoneOr(device: ZoneId): ZoneId = city?.let { ZoneId.of(it.zone) } ?: device
 
-/**
- * The first time the alarm is set for after [after], or null when it has none left. When the clocks skip its time, it
- * moves by as much as they do. When they repeat it, the first one counts.
- */
-internal fun Alarm.nextAfter(after: Instant, device: ZoneId): ZonedDateTime? {
+/** The scheduled day can differ from the local date of the instant after a daylight saving gap. */
+internal data class Occurrence(val day: LocalDate, val instant: Instant)
+
+private fun Alarm.nextAfter(after: Instant, device: ZoneId): Occurrence? {
     val zone = zoneOr(device)
     val today = after.atZone(zone).toLocalDate()
     val days = if (weekdays.isEmpty()) {
@@ -29,7 +28,8 @@ internal fun Alarm.nextAfter(after: Instant, device: ZoneId): ZonedDateTime? {
         // Start a day early: a time that the clocks moved over midnight belongs to the day before.
         (-1L..DAYS_AHEAD).map(today::plusDays).filter { it.dayOfWeek in weekdays && it.toEpochDay() != skipped }
     }
-    return days.map { day -> timeOn(day = day, zone = zone) }.firstOrNull { it.toInstant() > after }
+    return days.asSequence().map { day -> Occurrence(day, timeOn(day = day, zone = zone).toInstant()) }
+        .firstOrNull { it.instant > after }
 }
 
 private fun Alarm.timeOn(day: LocalDate, zone: ZoneId) = ZonedDateTime.of(day, time, zone).withEarlierOffsetAtOverlap()
@@ -42,14 +42,14 @@ internal fun Alarm.withPastSkipDropped(now: Moment): Alarm {
 }
 
 /** The next time this alarm rings if it is on. */
-internal fun Alarm.next(now: Moment): ZonedDateTime? =
+internal fun Alarm.next(now: Moment): Occurrence? =
     if (isEnabled) nextAfter(after = maxOf(now.wall, Instant.ofEpochMilli(handled)), device = now.zone) else null
 
 /** The latest time the alarm was due and not dealt with, or null when nothing is due. */
-internal fun Alarm.lastDue(now: Moment): Instant? =
+internal fun Alarm.lastDue(now: Moment): Occurrence? =
     generateSequence(nextAfter(after = Instant.ofEpochMilli(handled), device = now.zone)) { due ->
-        nextAfter(after = due.toInstant(), device = now.zone)
-    }.map(ZonedDateTime::toInstant).takeWhile { it <= now.wall }.lastOrNull()
+        nextAfter(after = due.instant, device = now.zone)
+    }.takeWhile { it.instant <= now.wall }.lastOrNull()
 
 /** The day a one-time alarm gets when the user picks none, or picked one whose time is over. */
 internal fun Alarm.withUpcomingDate(now: Moment): Alarm {

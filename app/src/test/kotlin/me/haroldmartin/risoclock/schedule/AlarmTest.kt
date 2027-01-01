@@ -49,7 +49,7 @@ class AlarmTest {
         clock.passUntil("2026-03-10T07:00")
         assertTrue(clock.isRinging)
         assertTrue(clock.schedule.alarms.single().isEnabled)
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         assertFalse(clock.isRinging)
         assertFalse(clock.schedule.alarms.single().isEnabled)
         assertNull(clock.nextAlarm())
@@ -61,7 +61,7 @@ class AlarmTest {
         clock.set(Alarm(minuteOfDay = at(7), weekdays = workdays))
         assertEquals("2026-03-13T07:00", clock.nextAlarm())
         clock.passUntil("2026-03-13T07:00")
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         assertEquals("2026-03-16T07:00", clock.nextAlarm())
         assertTrue(clock.schedule.alarms.single().isEnabled)
     }
@@ -114,11 +114,11 @@ class AlarmTest {
         clock.set(Alarm(minuteOfDay = at(7), snoozeMinutes = 5, weekdays = everyDay))
         clock.passUntil("2026-03-10T07:00")
         assertEquals(2, clock.schedule.ringingNow.alarms.size)
-        clock.change { now -> withSnooze(now) }
+        clock.change { now -> withSnooze(now, ringingNow.targets) }
         assertFalse(clock.isRinging)
         clock.pass(5.minutes)
         assertEquals(2, clock.schedule.ringingNow.alarms.size)
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         assertFalse(clock.isRinging)
         assertTrue(clock.schedule.rings.isEmpty())
     }
@@ -128,11 +128,11 @@ class AlarmTest {
         val clock = Clockwork("2026-03-10T06:00")
         clock.set(Alarm(minuteOfDay = at(7)))
         clock.passUntil("2026-03-10T07:00")
-        val snoozed = clock.change { now -> withSnooze(now) }
+        val snoozed = clock.change { now -> withSnooze(now, ringingNow.targets) }
         clock.pass(2.seconds)
-        assertEquals(snoozed.rings, clock.change { now -> withSnooze(now) }.rings)
-        assertEquals(snoozed.rings, clock.change { withRingingStopped() }.rings)
-        clock.change { withSnoozeEnded(1) }
+        assertEquals(snoozed.rings, clock.change { now -> withSnooze(now, ringingNow.targets) }.rings)
+        assertEquals(snoozed.rings, clock.change { withStopped(ringingNow.targets) }.rings)
+        clock.change { withSnoozeEnded(1, requireNotNull(rings.single().snoozedUntil).target) }
         assertTrue(clock.schedule.rings.isEmpty())
         assertFalse(clock.schedule.alarms.single().isEnabled)
     }
@@ -149,7 +149,7 @@ class AlarmTest {
         assertEquals("Train", clock.schedule.missed.single().label)
         assertFalse(clock.schedule.alarms.single().isEnabled)
         assertTrue(clock.schedule.wanted(clock.now).notices.single() is Notice.MissedAlarm)
-        clock.change { withMissedRead() }
+        clock.change { withMissedRead(1, missed.single().due) }
         assertTrue(clock.schedule.wanted(clock.now).notices.isEmpty())
     }
 
@@ -186,7 +186,7 @@ class AlarmTest {
         val other = Clockwork("2026-03-10T06:00")
         other.set(Alarm(minuteOfDay = at(7)))
         other.passUntil("2026-03-10T07:00")
-        other.change { now -> withSnooze(now) }
+        other.change { now -> withSnooze(now, ringingNow.targets) }
         other.restart(downFor = 4.minutes)
         assertFalse(other.isRinging)
         assertEquals("2026-03-10T07:10", other.nextAlarm())
@@ -201,7 +201,7 @@ class AlarmTest {
         assertEquals("2026-03-29T03:30", clock.nextAlarm())
         clock.passUntil("2026-03-29T03:30")
         assertTrue(clock.isRinging)
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         assertEquals("2026-03-30T02:30", clock.nextAlarm())
     }
 
@@ -213,7 +213,7 @@ class AlarmTest {
         assertFalse(clock.isRinging)
         clock.pass(1.hours)
         assertTrue(clock.isRinging)
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         clock.pass(1.hours)
         assertFalse(clock.isRinging)
         assertEquals("2026-10-26T02:30", clock.nextAlarm())
@@ -238,7 +238,7 @@ class AlarmTest {
         val clock = Clockwork("2026-03-10T06:00")
         clock.set(Alarm(minuteOfDay = at(7), weekdays = everyDay))
         clock.passUntil("2026-03-10T07:00")
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         clock.setClock("2026-03-10T06:30")
         assertEquals("2026-03-10T07:00", clock.nextAlarm())
         clock.passUntil("2026-03-10T07:00")
@@ -250,7 +250,7 @@ class AlarmTest {
         val clock = Clockwork("2026-03-10T06:00")
         clock.set(Alarm(minuteOfDay = at(7), weekdays = everyDay))
         clock.passUntil("2026-03-10T07:00")
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         clock.setClock("2026-03-10T06:59:40")
         clock.pass(30.seconds)
         assertFalse(clock.isRinging)
@@ -262,7 +262,7 @@ class AlarmTest {
         val clock = Clockwork("2026-03-10T06:00")
         clock.set(Alarm(minuteOfDay = at(7), weekdays = everyDay))
         clock.passUntil("2026-03-10T07:00")
-        clock.change { withRingingStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         clock.setClock("1970-01-02T00:00")
         clock.setClock("2026-03-10T12:00")
         assertTrue(clock.schedule.missed.isEmpty())
@@ -274,7 +274,7 @@ class AlarmTest {
         val clock = Clockwork("2026-03-10T06:00")
         clock.set(Alarm(minuteOfDay = at(7), weekdays = everyDay))
         clock.passUntil("2026-03-10T07:00")
-        clock.change { now -> withSnooze(now) }
+        clock.change { now -> withSnooze(now, ringingNow.targets) }
         clock.change { now -> withSwitched(1, false, now) }
         assertNull(clock.nextAlarm())
         clock.change { now -> withSwitched(1, true, now) }
@@ -294,5 +294,91 @@ class AlarmTest {
         val once = clock.schedule
         assertEquals(once, once.settled(clock.now))
         assertEquals(once.wanted(clock.now), once.settled(clock.now).wanted(clock.now))
+    }
+
+    @Test
+    fun anAnswerBelongsToWhatWasRingingWhenTheGestureBegan() {
+        val clock = Clockwork("2026-03-10T06:59")
+        clock.set(Alarm(minuteOfDay = at(7)))
+        clock.set(Alarm(minuteOfDay = at(7, 1)))
+        clock.change { now -> withNewTimer(60_000, now).withNewTimer(120_000, now) }
+        val first = clock.pass(1.minutes).ringingNow.targets
+        clock.pass(1.minutes)
+        val both = clock.schedule
+        val stopped = both.withStopped(first)
+        assertEquals(listOf(2), stopped.ringing.map(Ring::alarmId))
+        assertEquals(listOf(4), stopped.ringingNow.timers.map(Timer::id))
+        val snoozed = both.withSnooze(clock.now, first)
+        assertEquals(listOf(2), snoozed.ringing.map(Ring::alarmId))
+        assertEquals(2, snoozed.ringingNow.timers.size)
+        assertTrue(both.withStopped(both.ringingNow.targets).ringingNow.isQuiet)
+        assertTrue(both.withSnooze(clock.now, both.ringingNow.targets).ringing.isEmpty())
+    }
+
+    @Test
+    fun anEarlierStopCannotDismissAReturningSnooze() {
+        val clock = Clockwork("2026-03-10T06:59")
+        clock.set(Alarm(minuteOfDay = at(7)))
+        val first = clock.pass(1.minutes).ringingNow.targets
+        clock.change { now -> withSnooze(now, first) }
+        clock.pass(10.minutes)
+        clock.change { withStopped(first) }
+        assertTrue(clock.isRinging)
+    }
+
+    @Test
+    fun renamingKeepsTheLiveStateEvenWhenTheDraftIsOlder() {
+        val clock = Clockwork("2026-03-10T06:00")
+        clock.set(Alarm(minuteOfDay = at(7)))
+        val draft = clock.schedule.alarms.single()
+        clock.change { now -> withSwitched(1, false, now) }
+        clock.set(draft.copy(label = "Train"))
+        assertFalse(clock.schedule.alarms.single().isEnabled)
+        clock.set(draft.copy(minuteOfDay = at(6, 30)))
+        assertEquals("2026-03-10T06:30", clock.nextAlarm())
+        clock.pass(30.minutes)
+        val active = clock.schedule.alarms.single()
+        clock.change { now -> withSnooze(now, ringingNow.targets) }
+        clock.set(active.copy(label = "Later"))
+        assertEquals("2026-03-10T06:40", clock.nextAlarm())
+        clock.set(active.copy(minuteOfDay = at(8)))
+        assertEquals("2026-03-10T08:00", clock.nextAlarm())
+        assertTrue(clock.schedule.rings.isEmpty())
+    }
+
+    @Test
+    fun aSkipStaysOnItsOriginalDateOnlyWhileItStillApplies() {
+        val clock = Clockwork("2026-03-10T06:00")
+        clock.set(Alarm(minuteOfDay = at(7), weekdays = everyDay))
+        val draft = clock.schedule.alarms.single()
+        clock.change { now -> withSkipped(1, true, now) }
+        clock.set(draft.copy(label = "Train"))
+        assertEquals("2026-03-11T07:00", clock.nextAlarm())
+        clock.set(draft.copy(minuteOfDay = at(6, 30)))
+        assertEquals("2026-03-11T06:30", clock.nextAlarm())
+        clock.set(draft.copy(weekdays = everyDay - DayOfWeek.TUESDAY))
+        assertNull(clock.schedule.alarms.single().skipped)
+    }
+
+    @Test
+    fun skipUsesTheScheduledSaturdayEvenIfTheClockMovesIntoSunday() {
+        val clock = Clockwork("2027-03-27T12:00", "America/Nuuk")
+        clock.set(Alarm(minuteOfDay = at(23, 30), weekdays = setOf(DayOfWeek.SATURDAY)))
+        assertEquals("2027-03-28T00:30", clock.nextAlarm())
+        clock.change { now -> withSkipped(1, true, now) }
+        clock.passUntil("2027-03-28T00:30")
+        assertFalse(clock.isRinging)
+        assertEquals("2027-04-03T23:30", clock.nextAlarm())
+    }
+
+    @Test
+    fun recoveringLateOnlyUsesTheRemainingWindow() {
+        val clock = Clockwork("2026-03-10T06:59")
+        clock.set(Alarm(minuteOfDay = at(7)))
+        clock.restart(7.minutes)
+        assertEquals(clock.now.elapsed + 240_000, clock.schedule.wanted(clock.now).quietAt)
+        clock.pass(4.minutes)
+        assertFalse(clock.isRinging)
+        assertEquals(1, clock.schedule.missed.size)
     }
 }

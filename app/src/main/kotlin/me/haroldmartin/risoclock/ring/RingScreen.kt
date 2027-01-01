@@ -19,11 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -41,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.haroldmartin.riso.RisoTheme
 import me.haroldmartin.riso.RisoTickRing
-import me.haroldmartin.riso.risoClickable
 import me.haroldmartin.riso.risoFocusRing
 import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.FittedText
@@ -116,8 +117,6 @@ internal fun RingScreen(
     }
 }
 
-private val RingingNow.isTimer: Boolean get() = alarms.isEmpty() && timers.isNotEmpty()
-
 @Composable
 private fun Heading(ringing: RingingNow, now: ZonedDateTime, text: TimeText, modifier: Modifier = Modifier) {
     val labels = (ringing.alarms.map { it.label } + ringing.timers.map { it.label }).filter(String::isNotEmpty)
@@ -151,11 +150,11 @@ private fun Heading(ringing: RingingNow, now: ZonedDateTime, text: TimeText, mod
 private fun Answers(ringing: RingingNow, onAction: (RingAction) -> Unit) {
     val isTablet = isTabletSized()
     val stopSize = if (isTablet) 200.dp else 132.dp
-    if (ringing.isTimer) {
-        HoldToStop(size = stopSize) { onAction(RingAction.StopTimers) }
-    } else if (!ringing.isQuiet) {
+    if (ringing.alarms.isNotEmpty()) {
         SnoozeButton(size = if (isTablet) 320.dp else 180.dp) { onAction(RingAction.Snooze) }
-        HoldToStop(size = stopSize) { onAction(RingAction.StopAlarms) }
+    }
+    if (!ringing.isQuiet) {
+        HoldToStop(size = stopSize) { onAction(RingAction.Stop) }
     }
 }
 
@@ -164,7 +163,7 @@ private fun SnoozeButton(size: Dp, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .size(size)
-            .risoClickable(role = Role.Button, outline = CircleShape, onClick = onClick)
+            .answer(onClick)
             .border(RisoTheme.borders.strong, RisoTheme.colors.outline, CircleShape),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(space = RisoTheme.spacing.small, Alignment.CenterVertically),
@@ -184,7 +183,6 @@ private fun SnoozeButton(size: Dp, onClick: () -> Unit) {
 @Composable
 private fun HoldToStop(size: Dp, onStop: () -> Unit) {
     var steps by remember { mutableIntStateOf(0) }
-    val stop by rememberUpdatedState(onStop)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
@@ -193,38 +191,7 @@ private fun HoldToStop(size: Dp, onStop: () -> Unit) {
             filled = TICKS * steps / HOLD_STEPS,
             modifier = Modifier
                 .size(size)
-                .risoFocusRing(outline = CircleShape)
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onPress = {
-                            coroutineScope {
-                                val hold = launch {
-                                    repeat(HOLD_STEPS) { step ->
-                                        delay(STEP_MILLIS)
-                                        steps = step + 1
-                                    }
-                                    stop()
-                                }
-                                tryAwaitRelease()
-                                hold.cancel()
-                                steps = 0
-                            }
-                        },
-                    )
-                }
-                .onKeyEvent { event ->
-                    val isPress = event.key in pressKeys
-                    if (isPress && event.type == KeyEventType.KeyUp) stop()
-                    isPress
-                }
-                .semantics(mergeDescendants = true) {
-                    role = Role.Button
-                    onClick {
-                        stop()
-                        true
-                    }
-                }
-                .focusable(),
+                .answer(onStop) { steps = it },
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 LineIcon(R.drawable.ic_stop, size = size / 5)
@@ -233,6 +200,60 @@ private fun HoldToStop(size: Dp, onStop: () -> Unit) {
         }
         Text(stringResource(R.string.hold_to_stop), style = RisoTheme.typography.supporting)
     }
+}
+
+// A ring may join or leave while a finger or key is down. Keep the action from the start of that press.
+@Composable
+private fun Modifier.answer(onAnswer: () -> Unit, onStep: ((Int) -> Unit)? = null): Modifier {
+    val current by rememberUpdatedState(onAnswer)
+    return risoFocusRing(outline = CircleShape)
+        .pointerInput(Unit) {
+            detectTapGestures(
+                onPress = {
+                    val answer = current
+                    if (onStep == null) {
+                        if (tryAwaitRelease()) answer()
+                    } else {
+                        coroutineScope {
+                            val hold = launch {
+                                repeat(HOLD_STEPS) { step ->
+                                    delay(STEP_MILLIS)
+                                    onStep(step + 1)
+                                }
+                                answer()
+                            }
+                            tryAwaitRelease()
+                            hold.cancel()
+                            onStep(0)
+                        }
+                    }
+                },
+            )
+        }
+        .answerKeys(onAnswer)
+        .semantics(mergeDescendants = true) {
+            role = Role.Button
+            onClick {
+                current()
+                true
+            }
+        }
+        .focusable()
+}
+
+@Composable
+private fun Modifier.answerKeys(onAnswer: () -> Unit): Modifier {
+    var keyAnswer by remember { mutableStateOf<(() -> Unit)?>(null) }
+    return onFocusChanged { if (!it.isFocused) keyAnswer = null }
+        .onKeyEvent { event ->
+            if (event.key !in pressKeys) return@onKeyEvent false
+            if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) keyAnswer = onAnswer
+            if (event.type == KeyEventType.KeyUp) {
+                keyAnswer?.invoke()
+                keyAnswer = null
+            }
+            true
+        }
 }
 
 private val pressKeys = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar)

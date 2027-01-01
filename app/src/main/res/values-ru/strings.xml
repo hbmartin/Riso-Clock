@@ -112,8 +112,8 @@
     <string name="this_device">Это устройство</string>
     <string name="follow_this_device">По времени устройства</string>
     <string name="lost_alarms">Сохранённые будильники и таймеры были повреждены. Копия сохранена, но их нужно поставить заново.</string>
-    <string name="cannot_read_alarms">Не удаётся прочитать будильники и таймеры.</string>
-    <string name="cannot_save_alarms">Не удаётся сохранить последнее изменение. Возможно, память заполнена.</string>
+    <string name="cannot_read_alarms">Не удалось загрузить данные. Повторите попытку перед изменениями.</string>
+    <string name="cannot_save_alarms">Изменения действуют, но не сохранены. При перезапуске они могут пропасть.</string>
 
     <!-- Ringing -->
     <string name="hold_to_stop">Удерживайте, чтобы остановить</string>

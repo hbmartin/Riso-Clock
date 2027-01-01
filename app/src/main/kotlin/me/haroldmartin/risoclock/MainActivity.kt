@@ -61,7 +61,9 @@ class MainActivity : ComponentActivity() {
 
     private fun follow(intent: Intent) {
         if (intent.component?.className == READ_MISSED) {
-            lifecycleScope.launch { clock.engine.change { withMissedRead() } }
+            val id = intent.data?.pathSegments?.firstOrNull()?.toIntOrNull() ?: return
+            val due = intent.data?.lastPathSegment?.toLongOrNull() ?: return
+            lifecycleScope.launch { clock.engine.change { withMissedRead(id, due) } }
         }
     }
 

@@ -75,7 +75,7 @@ class TimerTest {
         clock.start(1)
         clock.start(9)
         clock.pass(1.minutes)
-        clock.change { withTimersStopped() }
+        clock.change { withStopped(ringingNow.targets) }
         assertEquals(TimerState.Paused(60_000), clock.timer(1).state)
         assertTrue(clock.timer(2).state is TimerState.Running)
     }
@@ -100,7 +100,7 @@ class TimerTest {
         clock.start(7)
         clock.start(12)
         clock.start(7)
-        assertEquals(listOf(3, 5, 7, 10, 12), clock.schedule.quickLengths.map { it / 60_000 }.map(Long::toInt))
+        assertEquals(listOf(7, 12, 3, 5, 10), clock.schedule.quickLengths.map { it / 60_000 }.map(Long::toInt))
     }
 
     @Test
@@ -115,5 +115,99 @@ class TimerTest {
         clock.pass(1.hours)
         assertEquals(120_000, clock.schedule.stopwatch.total(clock.now))
         assertEquals(listOf(90_000L), clock.schedule.stopwatch.lapLengths)
+    }
+
+    @Test
+    fun anUnsetClockAfterRestartPreservesEarlierDeadlinesAndAllowsNewTimers() {
+        val clock = Clockwork("2026-03-10T06:59")
+        clock.change { now -> withAlarm(Alarm(minuteOfDay = at(7)), now) }
+        clock.pass(1.minutes)
+        clock.change { now -> withSnooze(now, ringingNow.targets) }
+        clock.start(15)
+        val old = clock.schedule
+        clock.now = clock.now.copy(boot = 2, elapsed = 0)
+        clock.setClock("1970-01-01T01:00")
+        assertEquals(old, clock.schedule)
+        assertEquals(null, clock.schedule.wanted(clock.now).ringAt)
+        clock.start(1)
+        clock.pass(1.minutes)
+        assertEquals(3, clock.schedule.ringingNow.timers.single().id)
+        clock.setClock("2026-03-10T07:05")
+        assertEquals("2026-03-10T07:10", clock.nextAlarm())
+        assertEquals(600_000L, clock.timer(2).left(clock.now))
+        clock.pass(5.minutes)
+        assertEquals(1, clock.schedule.ringing.size)
+    }
+
+    @Test
+    fun aStopwatchReturnsToElapsedTimeAfterBootAndProtectsCompletedLaps() {
+        val clock = Clockwork("2026-03-10T06:00")
+        clock.change { now -> copy(stopwatch = stopwatch.started(now)) }
+        clock.pass(90.seconds)
+        clock.change { now -> copy(stopwatch = stopwatch.withLap(now)) }
+        clock.restart(30.seconds)
+        clock.setClock("2026-03-10T04:00")
+        assertEquals(120_000, clock.schedule.stopwatch.total(clock.now))
+        clock.change { now -> copy(stopwatch = stopwatch.withLap(now)) }
+        assertEquals(listOf(90_000L, 30_000L), clock.schedule.stopwatch.lapLengths)
+        clock.restart(downFor = 1.minutes)
+        clock.pass(1.seconds)
+        assertEquals(181_000, clock.schedule.stopwatch.total(clock.now))
+    }
+
+    @Test
+    fun anUnsetClockAtTheStartCannotAddDecadesToTheStopwatch() {
+        val clock = Clockwork("1970-01-01T01:00")
+        clock.change { now -> copy(stopwatch = stopwatch.started(now)) }
+        clock.pass(30.seconds)
+        clock.change { now -> copy(stopwatch = stopwatch.withLap(now)) }
+        clock.pass(10.seconds)
+        clock.restart()
+        clock.setClock("2026-03-10T06:00")
+        clock.pass(1.seconds)
+        assertEquals(41_000, clock.schedule.stopwatch.total(clock.now))
+        assertEquals(listOf(30_000L), clock.schedule.stopwatch.laps)
+    }
+
+    @Test
+    fun aTimerWithNoRecoverableDeadlineRemainsVisibleAndCannotRingLate() {
+        val clock = Clockwork("1970-01-01T01:00")
+        clock.start(5)
+        val end = (clock.timer().state as TimerState.Running).end
+        clock.restart()
+        assertTrue(clock.schedule.available(clock.now).timers.isEmpty())
+        clock.setClock("2026-03-10T06:00")
+        assertFalse(end.isUsable(clock.now))
+        assertEquals(TimerState.Unanswered(end.wall), clock.timer().state)
+        assertEquals(null, clock.schedule.wanted(clock.now).ringAt)
+        assertTrue(clock.schedule.wanted(clock.now).notices.single() is Notice.UnansweredTimer)
+    }
+
+    @Test
+    fun losingTheClockBeforeARebootKeepsTheLastValidStopwatchTime() {
+        val clock = Clockwork("2026-03-10T06:00")
+        clock.change { now -> copy(stopwatch = stopwatch.started(now)) }
+        clock.pass(30.seconds)
+        clock.setClock("1970-01-01T01:00")
+        clock.pass(10.seconds)
+        assertEquals(40_000, clock.schedule.stopwatch.total(clock.now))
+        clock.restart(downFor = 1.minutes)
+        clock.setClock("2026-03-10T06:01:40")
+        assertEquals(100_000, clock.schedule.stopwatch.total(clock.now))
+    }
+
+    @Test
+    fun temporaryClockLossKeepsTheTimerAndSnoozeDeadlinesForTheNextBoot() {
+        val clock = Clockwork("2026-03-10T06:59")
+        clock.change { now -> withAlarm(Alarm(minuteOfDay = at(7)), now) }
+        clock.pass(1.minutes)
+        clock.change { now -> withSnooze(now, ringingNow.targets) }
+        clock.start(5)
+        clock.setClock("1970-01-01T01:00")
+        assertEquals(clock.now.wall.plusSeconds(300).toEpochMilli(), clock.schedule.wanted(clock.now).ringAt)
+        clock.restart()
+        clock.setClock("2026-03-10T07:01")
+        assertEquals(240_000L, clock.timer(2).left(clock.now))
+        assertEquals("2026-03-10T07:10", clock.nextAlarm())
     }
 }

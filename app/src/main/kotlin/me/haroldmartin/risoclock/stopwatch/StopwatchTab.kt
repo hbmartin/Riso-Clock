@@ -23,10 +23,16 @@ import me.haroldmartin.risoclock.schedule.withLap
 import me.haroldmartin.risoclock.settings.Tab
 
 @Composable
-internal fun StopwatchTab(stopwatch: Stopwatch, page: PageContext, actions: AppActions, navigator: Navigator) {
+internal fun StopwatchTab(
+    stopwatch: Stopwatch?,
+    page: PageContext,
+    actions: AppActions,
+    navigator: Navigator,
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val now = rememberBeat(stopwatch) { now -> nextChange(now) }
+    val display = stopwatch ?: Stopwatch()
+    val now = rememberBeat(display) { now -> nextChange(now) }
     StopwatchPage(
         stopwatch = stopwatch,
         now = now,
@@ -42,9 +48,9 @@ internal fun StopwatchTab(stopwatch: Stopwatch, page: PageContext, actions: AppA
         },
         topBar = {
             TabBar(tab = Tab.Stopwatch, navigator = navigator) {
-                if (!stopwatch.isRunning && stopwatch.total(now) > 0) {
+                if (!display.isRunning && display.total(now) > 0) {
                     RisoIconButton(
-                        onClick = { context.share(stopwatch.report(resources = resources, now = now)) },
+                        onClick = { context.share(display.report(resources = resources, now = now)) },
                         contentDescription = stringResource(R.string.share),
                     ) { LineIcon(R.drawable.ic_share) }
                 }

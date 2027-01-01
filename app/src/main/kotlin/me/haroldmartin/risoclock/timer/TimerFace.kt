@@ -29,6 +29,7 @@ internal fun Timer.ticks(now: Moment): Int {
     return when {
         left <= 0 -> 0
         isInLastMinute(left) -> left.upTo(SECOND).toInt()
+        state is TimerState.Running -> sharedTicks(left.upTo(MINUTE) * MINUTE)
         else -> sharedTicks(left)
     }
 }
@@ -60,11 +61,8 @@ internal fun Timer.timeLeft(now: Moment): TimeLeft {
 
 /** Milliseconds until any of these timers looks different, or null when none is running. */
 internal fun List<Timer>.nextChange(now: Moment): Long? = filter { it.state is TimerState.Running && it.left(now) > 0 }
-    .minOfOrNull { timer -> timer.nextChange(timer.left(now)) }
-
-private fun Timer.nextChange(left: Long): Long {
-    if (left <= MINUTE) return (left - 1) % SECOND + 1
-    // The next tick goes out once no more is left than the others stand for.
-    val untilTick = left - (sharedTicks(left) - 1) * length / TICKS
-    return minOf((left - 1) % MINUTE + 1, untilTick)
-}
+    .minOfOrNull { timer ->
+        val left = timer.left(now)
+        val unit = if (left <= MINUTE) SECOND else MINUTE
+        (left - 1) % unit + 1
+    }

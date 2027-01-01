@@ -31,20 +31,22 @@ import me.haroldmartin.risoclock.settings.Tab
 
 @Composable
 internal fun TimerTab(
-    schedule: Schedule,
+    schedule: Schedule?,
     page: PageContext,
     actions: AppActions,
     navigator: Navigator,
 ) {
-    var isAdding by rememberSaveable { mutableStateOf(false) }
-    val timers = schedule.timers
+    // Keep the keypad open across a read retry, even if it brings back other timers.
+    var isAdding by rememberSaveable { mutableStateOf(schedule == null) }
+    val timers = schedule?.timers.orEmpty()
     val isKeypadOver = isAdding && timers.isNotEmpty()
     BackHandler(enabled = isKeypadOver) { isAdding = false }
     TimerPage(
         state = TimersState(
             timers = timers,
-            quickLengths = schedule.quickLengths,
+            quickLengths = schedule?.quickLengths.orEmpty(),
             isAdding = isAdding,
+            isReady = schedule != null,
             now = rememberBeat(timers) { now -> nextChange(now) },
         ),
         page = page,
