@@ -72,4 +72,15 @@ class CitiesTest {
         assertEquals(cities.all.first(), cities.resolve("C1"))
         assertEquals(null, cities.resolve("nonsense"))
     }
+
+    @Test
+    fun hereOffersTheZoneItselfWhenItHasNoListedCity() {
+        val cities = cities("en")
+        for (id in listOf("UTC", "GMT")) {
+            val zone = ZoneId.of(id)
+            val choice = cities.choicesForHere(zone).single()
+            assertEquals(zone, choice.zone)
+            assertEquals(choice, cities.resolve(choice.id))
+        }
+    }
 }

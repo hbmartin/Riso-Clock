@@ -46,7 +46,6 @@ import me.haroldmartin.risoclock.world.PickCityPage
 import me.haroldmartin.risoclock.world.WorldTab
 import me.haroldmartin.risoclock.world.daySharesOf
 import me.haroldmartin.risoclock.world.hereIn
-import me.haroldmartin.risoclock.world.inZone
 
 @Composable
 internal fun App(state: AppState, actions: AppActions) {
@@ -223,7 +222,7 @@ private fun HerePage(state: AppState, actions: AppActions, onBack: () -> Unit) {
     state.page.PickCityPage(
         title = stringResource(R.string.choose_here),
         // A city in another zone would show the wrong time as the user's own.
-        cities = state.cities.all.filter { it.inZone(zone) },
+        cities = state.cities.choicesForHere(zone),
         selected = state.settings.settings.hereIn(cities = state.cities, zone = zone),
         onPick = { city ->
             actions.edit { copy(hereByZone = hereByZone + (zone.id to city.id)) }

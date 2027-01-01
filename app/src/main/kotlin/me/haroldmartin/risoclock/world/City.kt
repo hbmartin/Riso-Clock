@@ -31,6 +31,9 @@ internal class Cities(val all: List<City>, private val zones: Map<String, Place>
 
     fun find(id: String?): City? = byId[id]
 
+    /** Even a zone with no named city, such as UTC, has a choice for Here. */
+    fun choicesForHere(zone: ZoneId): List<City> = all.filter { it.inZone(zone) }.ifEmpty { listOf(mainOf(zone)) }
+
     /**
      * The city that stands for a time zone: the one the zone is named after when the list has it, otherwise a city made
      * from the zone's own name.
