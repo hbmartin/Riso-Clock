@@ -185,8 +185,6 @@ private fun Context.postStandIn(ringing: RingingNow, channel: String) {
 /** Takes away the notification that stood in for the service. The service removes its own. */
 internal fun Context.clearStandIn() = NotificationManagerCompat.from(this).cancel(STAND_IN)
 
-private val RingingNow.isTimer: Boolean get() = alarms.isEmpty() && timers.isNotEmpty()
-
 private fun Context.ringTitle(ringing: RingingNow): String =
     ringing.alarms.firstOrNull { it.label.isNotEmpty() }?.label
         ?: ringing.timers.firstOrNull { it.label.isNotEmpty() }?.label

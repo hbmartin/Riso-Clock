@@ -117,8 +117,6 @@ internal fun RingScreen(
     }
 }
 
-private val RingingNow.isTimer: Boolean get() = alarms.isEmpty() && timers.isNotEmpty()
-
 @Composable
 private fun Heading(ringing: RingingNow, now: ZonedDateTime, text: TimeText, modifier: Modifier = Modifier) {
     val labels = (ringing.alarms.map { it.label } + ringing.timers.map { it.label }).filter(String::isNotEmpty)

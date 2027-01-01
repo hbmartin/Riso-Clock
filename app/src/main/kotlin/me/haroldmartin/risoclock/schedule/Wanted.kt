@@ -21,6 +21,7 @@ internal data class RingingNow(
     val targets: Set<String> = emptySet(),
 ) {
     val isQuiet: Boolean get() = alarms.isEmpty() && timers.isEmpty()
+    val isTimer: Boolean get() = alarms.isEmpty() && timers.isNotEmpty()
 }
 
 /** A notification that stays while its reason does. */
