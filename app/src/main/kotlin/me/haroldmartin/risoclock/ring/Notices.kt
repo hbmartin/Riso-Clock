@@ -93,6 +93,21 @@ internal fun Context.notifyIfAllowed(tag: String?, id: Int, notification: Notifi
 }
 
 /**
+ * Whether a notification on this channel reaches the user. The backup channel must also still make its sound, which
+ * the user can take away in the system's settings.
+ */
+internal fun Context.isNoticedOn(channel: String): Boolean {
+    val current = NotificationManagerCompat.from(this).getNotificationChannelCompat(channel)
+    val importance = current?.importance ?: NotificationManagerCompat.IMPORTANCE_NONE
+    val isEnough = if (channel == BACKUP_CHANNEL) {
+        importance >= NotificationManagerCompat.IMPORTANCE_DEFAULT && current?.sound != null
+    } else {
+        importance > NotificationManagerCompat.IMPORTANCE_NONE
+    }
+    return areNoticesAllowed && isEnough
+}
+
+/**
  * The way into the app from the notification about a missed alarm, which is then gone. Another app can't start this
  * alias of the main page, so it can't take the notification away.
  */

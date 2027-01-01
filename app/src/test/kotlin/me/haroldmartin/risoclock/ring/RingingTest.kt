@@ -5,6 +5,7 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.Looper
 import android.view.KeyEvent
 import androidx.core.content.getSystemService
@@ -59,6 +60,7 @@ class RingingTest {
     private val app = ApplicationProvider.getApplicationContext<ClockApp>()
     private val alarms = shadowOf(app.getSystemService<AlarmManager>())
     private val notices = shadowOf(app.getSystemService<NotificationManager>())
+    private val audio = shadowOf(app.getSystemService<AudioManager>())
     private val run = Alarm(id = 1, minuteOfDay = 0, weekdays = DayOfWeek.entries.toSet(), label = "Morning run")
 
     @Before
@@ -91,6 +93,13 @@ class RingingTest {
 
     private fun startService(): ServiceController<RingService> =
         Robolectric.buildService(RingService::class.java).create().startCommand(0, 1)
+
+    // The system refuses a service that it started again by itself while the app is in the background.
+    private fun startRefusedService(): ServiceController<RingService> {
+        val controller = Robolectric.buildService(RingService::class.java)
+        shadowOf(controller.get()).setThrowInStartForeground(IllegalStateException("Not from the background"))
+        return controller.create().startCommand(0, 1)
+    }
 
     private val Notification?.title get() = this?.extras?.getString(Notification.EXTRA_TITLE)
     private val Notification?.buttons get() = this?.actions.orEmpty().map { it.title.toString() }
@@ -366,12 +375,51 @@ class RingingTest {
     fun aLateSettingsUpdateCannotBringBackAStoppedNotification() {
         ringAlarm()
         val beforeStop = latest.ringingNow
-        assertTrue(app.showStandIn(beforeStop, Settings()))
+        assertEquals(StandIn.Ringing, app.showStandIn(beforeStop, Settings()))
         assertEquals("Morning run", notices.allNotifications.single().title)
         change { withStopped(beforeStop.targets) }
         assertTrue(notices.allNotifications.isEmpty())
-        assertFalse(app.showStandIn(beforeStop, Settings()))
+        assertEquals(StandIn.Stale, app.showStandIn(beforeStop, Settings()))
         assertTrue(notices.allNotifications.isEmpty())
+    }
+
+    @Test
+    fun aRefusedServiceLeavesTheRingingToItsNotification() {
+        ringAlarm()
+        val service = shadowOf(startRefusedService().get())
+        settle { service.isStoppedBySelf }
+        assertEquals(BACKUP_CHANNEL, notices.allNotifications.single().channelId)
+        assertNull(audio.lastAudioFocusRequest)
+    }
+
+    @Test
+    fun aRefusedServiceStillSoundsWhenNotificationsAreOff() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notices.setNotificationsEnabled(false)
+        ringAlarm()
+        val service = shadowOf(startRefusedService().get())
+        settle { audio.lastAudioFocusRequest != null }
+        assertFalse(service.isStoppedBySelf)
+        assertTrue(notices.allNotifications.isEmpty())
+        change { withStopped(ringingNow.targets) }
+        assertTrue(service.isStoppedBySelf)
+        assertNotNull(audio.lastAbandonedAudioFocusRequest)
+    }
+
+    @Test
+    fun aBackupThatCannotBeHeardDoesNotCountAsRinging() {
+        ringAlarm()
+        val backup = requireNotNull(app.getSystemService<NotificationManager>()).getNotificationChannel(BACKUP_CHANNEL)
+        assertEquals(StandIn.Ringing, app.showStandIn(latest.ringingNow, Settings()))
+        backup.importance = NotificationManager.IMPORTANCE_LOW
+        assertEquals(StandIn.Unnoticed, app.showStandIn(latest.ringingNow, Settings()))
+        // It stays in view for its buttons and the way to the ringing page.
+        assertEquals(BACKUP_CHANNEL, notices.allNotifications.single().channelId)
+        backup.importance = NotificationManager.IMPORTANCE_HIGH
+        assertEquals(StandIn.Ringing, app.showStandIn(latest.ringingNow, Settings()))
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notices.setNotificationsEnabled(false)
+        assertEquals(StandIn.Unnoticed, app.showStandIn(latest.ringingNow, Settings()))
     }
 
     @Test
