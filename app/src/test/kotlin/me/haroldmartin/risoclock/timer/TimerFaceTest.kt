@@ -33,12 +33,16 @@ class TimerFaceTest {
     }
 
     @Test
-    fun theRingEmptiesAndNeverFillsUp() {
+    fun theRingRefillsOnceWhenItSwitchesToSeconds() {
         val timer = running(7 * MINUTE)
         val before = (0 until 6 * MINUTE step 500).map { timer.ticks(now.after(it)) }
         assertEquals(60, before.first())
         assertEquals(before.sortedDescending(), before)
+        assertEquals(18, before.last())
+        assertEquals(MINUTE, listOf(running(5 * MINUTE)).nextChange(now))
         assertEquals(60, timer.ticks(now.after(6 * MINUTE)))
+        assertEquals(59, timer.ticks(now.after(6 * MINUTE + SECOND)))
+        assertEquals(30, running(30 * SECOND).ticks(now))
         assertEquals(1, timer.ticks(now.after(7 * MINUTE - 1)))
         assertEquals(0, timer.ticks(now.after(7 * MINUTE)))
     }

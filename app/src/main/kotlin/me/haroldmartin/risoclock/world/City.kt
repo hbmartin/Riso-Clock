@@ -21,12 +21,18 @@ internal data class City(
     val zone: ZoneId = ZoneId.of(zoneId)
 }
 
+internal fun City.inZone(device: ZoneId): Boolean = device == zone ||
+    TimeZone.getCanonicalID(device.id)?.let { it == TimeZone.getCanonicalID(zoneId) } == true
+
 /** The cities the user can choose from, in the list's own order. */
 internal class Cities(val all: List<City>, private val zones: Map<String, Place>, private val locale: Locale) {
     private val byId = all.associateBy(City::id)
     private val main = all.filter(City::isMain)
 
     fun find(id: String?): City? = byId[id]
+
+    /** Even a zone with no named city, such as UTC, has a choice for Here. */
+    fun choicesForHere(zone: ZoneId): List<City> = all.filter { it.inZone(zone) }.ifEmpty { listOf(mainOf(zone)) }
 
     /**
      * The city that stands for a time zone: the one the zone is named after when the list has it, otherwise a city made

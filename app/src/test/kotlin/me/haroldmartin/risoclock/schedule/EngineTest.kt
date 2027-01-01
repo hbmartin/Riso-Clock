@@ -3,6 +3,7 @@ package me.haroldmartin.risoclock.schedule
 import androidx.datastore.core.DataStore
 import java.io.IOException
 import java.time.DayOfWeek
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -89,5 +90,23 @@ class EngineTest {
         }
         assertEquals(50, store.saved.alarms.size)
         assertEquals(50, store.saved.alarms.distinctBy(Alarm::id).size)
+    }
+
+    @Test
+    fun aFailedSaveKeepsBothTheTimerAndTheLapWithoutReplayingThemOnRetry() = runBlocking {
+        engine.catchUp()
+        store.isBroken = true
+        engine.change { now -> withNewTimer(120_000, now).copy(stopwatch = stopwatch.started(now)) }
+        desk.clockwork.pass(10.seconds)
+        engine.change { now -> copy(stopwatch = stopwatch.withLap(now)) }
+        assertEquals(StoreProblem.CannotSave, engine.problem.value)
+        val active = engine.schedule.first()
+        assertEquals(1, active.timers.size)
+        assertEquals(listOf(10_000L), active.stopwatch.laps)
+        assertTrue(store.saved.timers.isEmpty())
+        store.isBroken = false
+        engine.catchUp()
+        assertNull(engine.problem.value)
+        assertEquals(active, store.saved)
     }
 }

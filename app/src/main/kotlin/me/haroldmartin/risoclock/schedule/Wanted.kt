@@ -15,15 +15,20 @@ internal data class Wanted(
     val notices: List<Notice>,
 )
 
-internal data class RingingNow(val alarms: List<Alarm> = emptyList(), val timers: List<Timer> = emptyList()) {
+internal data class RingingNow(
+    val alarms: List<Alarm> = emptyList(),
+    val timers: List<Timer> = emptyList(),
+    val targets: Set<String> = emptySet(),
+) {
     val isQuiet: Boolean get() = alarms.isEmpty() && timers.isEmpty()
+    val isTimer: Boolean get() = alarms.isEmpty() && timers.isNotEmpty()
 }
 
 /** A notification that stays while its reason does. */
 internal sealed interface Notice {
     val key: Int
 
-    data class Snoozed(override val key: Int, val label: String, val until: Long) : Notice
+    data class Snoozed(override val key: Int, val label: String, val until: Stamp) : Notice
 
     data class MissedAlarm(override val key: Int, val label: String, val due: Long) : Notice
 
@@ -44,41 +49,51 @@ private val Ring.ringingSince: Stamp?
         is RingState.Ringing -> state.since
     }
 
-internal val Schedule.ringingNow: RingingNow
-    get() {
-        val ids = ringing.map(Ring::alarmId)
-        return RingingNow(
-            alarms = alarms.filter { it.id in ids },
-            timers = timers.filter { it.state is TimerState.Ringing },
-        )
-    }
+internal val Schedule.ringingNow: RingingNow get() = ringingAt(Long.MAX_VALUE)
+
+/** During startup, exclude rings that began after the user pressed a side button. */
+internal fun Schedule.ringingAt(elapsed: Long): RingingNow {
+    val active = rings.filter { it.state is RingState.Ringing && it.state.since.elapsed <= elapsed }
+    val ids = active.map(Ring::alarmId)
+    val ended = timers.filter { it.state is TimerState.Ringing && it.state.end.elapsed <= elapsed }
+    return RingingNow(
+        alarms = alarms.filter { it.id in ids },
+        timers = ended,
+        targets = (active.mapNotNull { it.target } + ended.mapNotNull { it.target }).toSet(),
+    )
+}
 
 internal val Schedule.isRinging: Boolean get() = !ringingNow.isQuiet
 
 /** The next time an alarm goes off, a snooze included. */
 internal fun Schedule.nextAlarmAt(now: Moment): Long? {
-    val snoozes = rings.mapNotNull(Ring::snoozedUntil).map { it.rebased(now).wall }
-    return (alarms.mapNotNull { it.next(now)?.toInstant()?.toEpochMilli() } + snoozes).minOrNull()
+    val snoozes = rings.asSequence()
+        .mapNotNull(Ring::snoozedUntil)
+        .filter { it.isUsable(now) }
+        .map { it.rebased(now).wall }
+    if (!now.isClockSet) return snoozes.minOrNull()
+    return (alarms.mapNotNull { it.next(now)?.run { instant.toEpochMilli() } } + snoozes).minOrNull()
 }
 
 internal fun Schedule.wanted(now: Moment): Wanted {
+    val available = available(now)
     val silence = now.silence.toMillis()
-    val states = timers.map(Timer::state)
+    val states = available.timers.map(Timer::state)
     val timerEnds = states.filterIsInstance<TimerState.Running>().map { it.end.rebased(now).wall }
     val timersOver = states.filterIsInstance<TimerState.Ringing>().map { it.end }
-    val ringingSince = rings.mapNotNull(Ring::ringingSince) + timersOver
+    val ringingSince = available.rings.mapNotNull(Ring::ringingSince) + timersOver
     return Wanted(
         ringAt = (timerEnds + listOfNotNull(nextAlarmAt(now))).minOrNull(),
         quietAt = ringingSince.minOfOrNull { it.elapsed + silence },
-        ringing = ringingNow,
-        notices = notices(),
+        ringing = available.ringingNow,
+        notices = available.notices(),
     )
 }
 
 private fun Schedule.notices(): List<Notice> {
     val snoozed = rings.mapNotNull { ring ->
         val label = alarms.find { it.id == ring.alarmId }?.label.orEmpty()
-        ring.snoozedUntil?.let { Notice.Snoozed(key = ring.alarmId, label = label, until = it.wall) }
+        ring.snoozedUntil?.let { Notice.Snoozed(key = ring.alarmId, label = label, until = it) }
     }
     val timed = timers.mapNotNull { timer ->
         when (timer.state) {

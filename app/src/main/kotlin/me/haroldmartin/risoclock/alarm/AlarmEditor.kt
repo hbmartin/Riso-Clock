@@ -38,8 +38,10 @@ import me.haroldmartin.risoclock.R
 import me.haroldmartin.risoclock.look.PageContext
 import me.haroldmartin.risoclock.look.TimeText
 import me.haroldmartin.risoclock.schedule.Alarm
+import me.haroldmartin.risoclock.schedule.sameScheduleAs
 import me.haroldmartin.risoclock.schedule.time
 import me.haroldmartin.risoclock.schedule.withUpcomingDate
+import me.haroldmartin.risoclock.schedule.zoneOr
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -49,6 +51,8 @@ internal const val SNOOZE_STEP = 5
 internal val snoozeRange = SNOOZE_STEP..60
 
 internal interface EditorActions {
+    val isReady: Boolean
+
     fun change(alarm: Alarm)
 
     fun save()
@@ -66,6 +70,7 @@ internal interface EditorActions {
 @Composable
 internal fun AlarmEditor(
     draft: Alarm,
+    saved: Alarm?,
     cityName: String?,
     page: PageContext,
     actions: EditorActions,
@@ -75,14 +80,20 @@ internal fun AlarmEditor(
         EditorHeader(isNew = draft.id == 0, actions = actions)
         RisoPagedScroll(paging = page.paging, modifier = Modifier.weight(1f)) {
             Column(verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.large)) {
-                Form(draft = draft, cityName = cityName, page = page, actions = actions)
+                Form(draft = draft, saved = saved, cityName = cityName, page = page, actions = actions)
             }
         }
     }
 }
 
 @Composable
-private fun ColumnScope.Form(draft: Alarm, cityName: String?, page: PageContext, actions: EditorActions) {
+private fun ColumnScope.Form(
+    draft: Alarm,
+    saved: Alarm?,
+    cityName: String?,
+    page: PageContext,
+    actions: EditorActions,
+) {
     RisoTimePicker(
         time = draft.time,
         onTimeChange = { time ->
@@ -92,7 +103,9 @@ private fun ColumnScope.Form(draft: Alarm, cityName: String?, page: PageContext,
         paging = page.paging,
     )
     Weekdays(draft = draft, text = page.text, onChange = actions::change)
-    if (draft.weekdays.isEmpty()) DateRow(draft = draft, page = page, onChange = actions::change)
+    if (draft.weekdays.isEmpty()) {
+        DateRow(draft = draft, saved = saved, page = page, onChange = actions::change)
+    }
     RisoTextField(
         value = draft.label,
         onValueChange = { label -> actions.change(draft.copy(label = label)) },
@@ -101,7 +114,11 @@ private fun ColumnScope.Form(draft: Alarm, cityName: String?, page: PageContext,
     )
     SoundChoices(draft = draft, actions = actions)
     CityRow(draft = draft, cityName = cityName, actions = actions)
-    if (draft.id != 0) RisoButton(onClick = actions::delete) { Text(stringResource(R.string.delete_alarm)) }
+    if (draft.id != 0) {
+        RisoButton(onClick = actions::delete, enabled = actions.isReady) {
+            Text(stringResource(R.string.delete_alarm))
+        }
+    }
 }
 
 @Composable
@@ -118,7 +135,7 @@ private fun EditorHeader(isNew: Boolean, actions: EditorActions) {
             style = RisoTheme.typography.title,
         )
         RisoButton(onClick = actions::cancel) { Text(stringResource(R.string.cancel)) }
-        RisoButton(onClick = actions::save, emphasis = RisoButtonEmphasis.Strong) {
+        RisoButton(onClick = actions::save, enabled = actions.isReady, emphasis = RisoButtonEmphasis.Strong) {
             Text(stringResource(R.string.save))
         }
     }
@@ -147,10 +164,13 @@ private fun Weekdays(draft: Alarm, text: TimeText, onChange: (Alarm) -> Unit) {
 }
 
 @Composable
-private fun DateRow(draft: Alarm, page: PageContext, onChange: (Alarm) -> Unit) {
-    val (now, text, paging) = page
+private fun DateRow(draft: Alarm, saved: Alarm?, page: PageContext, onChange: (Alarm) -> Unit) {
+    val (device, text, paging) = page
+    val now = device.withZoneSameInstant(draft.zoneOr(device.zone))
     var isPicking by rememberSaveable { mutableStateOf(false) }
-    val date = draft.withUpcomingDate(now.toMoment()).date?.let(LocalDate::ofEpochDay) ?: now.toLocalDate()
+    // Preview what Save will do without changing the draft if the user moves the time back again.
+    val preview = if (saved?.sameScheduleAs(draft) == true) draft else draft.withUpcomingDate(now.toMoment())
+    val date = preview.date?.let(LocalDate::ofEpochDay) ?: now.toLocalDate()
     RisoValueRow(
         label = stringResource(R.string.date),
         value = dayName(day = date, now = now, text = text),
@@ -162,7 +182,7 @@ private fun DateRow(draft: Alarm, page: PageContext, onChange: (Alarm) -> Unit) 
             title = stringResource(R.string.date),
             primaryPane = {
                 RisoDatePicker(
-                    date = date,
+                    date = date.coerceAtLeast(now.toLocalDate()),
                     onDateChange = { day ->
                         onChange(draft.copy(date = day.toEpochDay()))
                         isPicking = false

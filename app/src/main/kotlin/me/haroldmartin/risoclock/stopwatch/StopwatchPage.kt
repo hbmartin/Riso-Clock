@@ -38,13 +38,14 @@ import me.haroldmartin.risoclock.schedule.total
 /** The Stopwatch tab. It shows whole seconds while it runs, which an e-ink screen can follow. */
 @Composable
 internal fun StopwatchPage(
-    stopwatch: Stopwatch,
+    stopwatch: Stopwatch?,
     now: Moment,
     paging: RisoPaging,
     actions: StopwatchActions,
     topBar: @Composable () -> Unit,
 ) {
-    val total = stopwatch.total(now)
+    val display = stopwatch ?: Stopwatch()
+    val total = display.total(now)
     Page(topBar = topBar, paging = paging) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -52,22 +53,22 @@ internal fun StopwatchPage(
             verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.large),
         ) {
             val isTablet = isTabletSized()
-            TickRing(inked = stopwatch.ticks(now), modifier = Modifier.size(if (isTablet) 460.dp else 270.dp)) {
+            TickRing(inked = display.ticks(now), modifier = Modifier.size(if (isTablet) 460.dp else 270.dp)) {
                 FittedText(
-                    text = stopwatchText(millis = total, isExact = !stopwatch.isRunning && total > 0),
+                    text = stopwatchText(millis = total, isExact = !display.isRunning && total > 0),
                     style = digitStyle(64.sp).copy(textAlign = TextAlign.Center),
                     largest = if (isTablet) 112.sp else 64.sp,
                     modifier = Modifier.padding(horizontal = 34.dp),
                 )
             }
-            Buttons(stopwatch = stopwatch, hasStarted = total > 0, actions = actions)
-            Laps(stopwatch)
+            Buttons(stopwatch = display, hasStarted = total > 0, actions = actions, isReady = stopwatch != null)
+            Laps(display)
         }
     }
 }
 
 @Composable
-private fun Buttons(stopwatch: Stopwatch, hasStarted: Boolean, actions: StopwatchActions) {
+private fun Buttons(stopwatch: Stopwatch, hasStarted: Boolean, actions: StopwatchActions, isReady: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(RisoTheme.spacing.medium)) {
         val size = Modifier.heightIn(min = 60.dp).widthIn(min = 130.dp)
         if (stopwatch.isRunning) {
@@ -83,7 +84,12 @@ private fun Buttons(stopwatch: Stopwatch, hasStarted: Boolean, actions: Stopwatc
                     IconLabel(icon = R.drawable.ic_reset, text = stringResource(R.string.reset))
                 }
             }
-            RisoButton(onClick = actions::start, modifier = size, emphasis = RisoButtonEmphasis.Strong) {
+            RisoButton(
+                onClick = actions::start,
+                enabled = isReady,
+                modifier = size,
+                emphasis = RisoButtonEmphasis.Strong,
+            ) {
                 IconLabel(icon = R.drawable.ic_play, text = stringResource(R.string.start))
             }
         }

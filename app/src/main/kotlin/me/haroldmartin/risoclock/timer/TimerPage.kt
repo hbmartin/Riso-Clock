@@ -52,6 +52,7 @@ import me.haroldmartin.risoclock.look.time
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Timer
 import me.haroldmartin.risoclock.schedule.TimerState
+import me.haroldmartin.risoclock.schedule.hasWallTime
 
 /** What the Timer page shows at one moment. */
 internal data class TimersState(
@@ -59,6 +60,7 @@ internal data class TimersState(
     val quickLengths: List<Long>,
     val now: Moment,
     val isAdding: Boolean = false,
+    val isReady: Boolean = true,
 )
 
 internal interface TimerActions {
@@ -94,10 +96,7 @@ internal fun TimerPage(
                 entry = entry,
                 quickLengths = state.quickLengths,
                 onEntry = { entry = it },
-                onStart = { length ->
-                    entry = ""
-                    onStart(length)
-                },
+                onStart = onStart.takeIf { state.isReady },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         } else {
@@ -214,7 +213,11 @@ private fun Timer.note(text: TimeText, now: Moment): String? = when (state) {
     is TimerState.Paused -> null
     is TimerState.Running -> stringResource(R.string.ends_at, text.time(millis = state.end.wall, zone = now.zone))
     is TimerState.Ringing -> stringResource(R.string.timer_done)
-    is TimerState.Unanswered -> stringResource(R.string.ended_at, text.time(millis = state.end, zone = now.zone))
+    is TimerState.Unanswered -> if (hasWallTime(state.end)) {
+        stringResource(R.string.ended_at, text.time(millis = state.end, zone = now.zone))
+    } else {
+        stringResource(R.string.timer_done)
+    }
 }
 
 @Composable

@@ -110,8 +110,8 @@
     <string name="this_device">Dieses Gerät</string>
     <string name="follow_this_device">Diesem Gerät folgen</string>
     <string name="lost_alarms">Die gespeicherten Wecker und Timer waren beschädigt. Eine Kopie wurde aufbewahrt, aber du musst sie neu stellen.</string>
-    <string name="cannot_read_alarms">Wecker und Timer lassen sich nicht lesen.</string>
-    <string name="cannot_save_alarms">Die letzte Änderung lässt sich nicht speichern. Ist der Speicher voll?</string>
+    <string name="cannot_read_alarms">Daten nicht geladen. Vor Änderungen erneut versuchen.</string>
+    <string name="cannot_save_alarms">Änderungen sind aktiv, aber nicht gespeichert. Sie können beim Neustart verloren gehen.</string>
 
     <!-- Ringing -->
     <string name="hold_to_stop">Zum Stoppen halten</string>
