@@ -24,7 +24,6 @@ import me.haroldmartin.risoclock.schedule.Missed
 import me.haroldmartin.risoclock.schedule.Moment
 import me.haroldmartin.risoclock.schedule.Ring
 import me.haroldmartin.risoclock.schedule.RingState
-import me.haroldmartin.risoclock.schedule.RingingNow
 import me.haroldmartin.risoclock.schedule.Schedule
 import me.haroldmartin.risoclock.schedule.Sound
 import me.haroldmartin.risoclock.schedule.TimerState
@@ -81,10 +80,10 @@ class RingingTest {
     private var latest = Schedule()
 
     private fun ringAlarm(age: Long = 0) = change { now ->
-        val wall = now.wall.toEpochMilli() - age
+        val wall = now.wall.toEpochMilli()
         copy(
             alarms = listOf(run.copy(handled = wall)),
-            rings = listOf(Ring(alarmId = 1, due = wall, state = RingState.Ringing(now.stamp(-age)))),
+            rings = listOf(Ring(alarmId = 1, due = wall - age, state = RingState.Ringing(now.stamp(-age)))),
             lastId = 1,
         )
     }
@@ -147,14 +146,15 @@ class RingingTest {
     @Test
     fun aNotificationRingsInPlaceOfTheService() {
         fun standIn(sound: Sound): Notification {
-            app.showStandIn(ringing = RingingNow(alarms = listOf(run.copy(sound = sound))), settings = Settings())
+            change { copy(alarms = alarms.map { it.copy(sound = sound) }) }
+            app.showStandIn(latest.ringingNow, Settings())
             val shown = notices.allNotifications.single()
             assertTrue(shown.flags and Notification.FLAG_INSISTENT != 0)
             app.clearStandIn()
             assertTrue(notices.allNotifications.isEmpty())
             return shown
         }
-        app.createChannels()
+        ringAlarm()
         val manager = requireNotNull(app.getSystemService<NotificationManager>())
         val loud = manager.getNotificationChannel(standIn(Sound.Default).channelId)
         assertEquals("android.resource://${app.packageName}/raw/fallback_alarm", loud.sound.toString())
@@ -256,15 +256,19 @@ class RingingTest {
 
     @Test
     fun refreshingTheBackupKeepsTheLoopAndReplacesOnlyChangedActions() {
-        app.createChannels()
-        val first = RingingNow(alarms = listOf(run), targets = setOf("alarm/1"))
+        ringAlarm()
+        val first = latest.ringingNow
         app.showStandIn(first, Settings())
         val initial = notices.allNotifications.single()
         assertEquals(0, initial.flags and Notification.FLAG_ONLY_ALERT_ONCE)
         initial.extras.putBoolean("marker", true)
         app.showStandIn(first, Settings())
         assertTrue(notices.allNotifications.single().extras.getBoolean("marker"))
-        val second = first.copy(targets = first.targets + "timer/2")
+        change { now ->
+            val timer = withNewTimer(length = MINUTE, now = now).timers.single()
+            copy(timers = listOf(timer.copy(state = ended(now))), lastId = timer.id)
+        }
+        val second = latest.ringingNow
         app.showStandIn(second, Settings())
         val updated = notices.allNotifications.single()
         assertEquals(0, updated.flags and Notification.FLAG_ONLY_ALERT_ONCE)
@@ -335,5 +339,37 @@ class RingingTest {
         val targets = delete.targets
         assertTrue(before.after(action, 1, now, targets).timers.single().state is TimerState.Paused)
         assertEquals(latest, latest.after(action, 1, now, targets))
+    }
+
+    @Test
+    fun aSideButtonDuringStartupSnoozesOnlyAlarmsAlreadyDue() {
+        val page = Robolectric.buildActivity(RingActivity::class.java).create().get()
+        page.onKeyDown(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_UP))
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
+        change { now ->
+            val wall = now.wall.toEpochMilli()
+            copy(
+                alarms = listOf(run.copy(handled = wall), run.copy(id = 2, handled = wall)),
+                rings = listOf(
+                    Ring(alarmId = 1, due = wall - MINUTE, state = RingState.Ringing(now.stamp(-MINUTE))),
+                    Ring(alarmId = 2, due = wall, state = RingState.Ringing(now.stamp(0))),
+                ),
+                lastId = 2,
+            )
+        }
+        settle { latest.rings.any { it.state is RingState.Snoozed } }
+        assertEquals(listOf(2), latest.ringingNow.alarms.map(Alarm::id))
+    }
+
+    @Test
+    fun aLateSettingsUpdateCannotBringBackAStoppedNotification() {
+        ringAlarm()
+        val beforeStop = latest.ringingNow
+        assertTrue(app.showStandIn(beforeStop, Settings()))
+        assertEquals("Morning run", notices.allNotifications.single().title)
+        change { withStopped(beforeStop.targets) }
+        assertTrue(notices.allNotifications.isEmpty())
+        assertFalse(app.showStandIn(beforeStop, Settings()))
+        assertTrue(notices.allNotifications.isEmpty())
     }
 }

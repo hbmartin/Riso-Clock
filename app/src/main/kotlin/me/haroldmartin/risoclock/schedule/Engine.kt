@@ -39,9 +39,12 @@ internal class Engine(private val store: DataStore<Schedule>, private val device
     private val trouble = MutableStateFlow<StoreProblem?>(null)
 
     val quietAt: Flow<Long?> = current.map { it?.quietAt }.distinctUntilChanged()
-    val ringing: RingingNow get() = current.value?.run { visible.ringingNow } ?: RingingNow()
+
     val schedule: Flow<Schedule> = current.mapNotNull { it?.visible }.distinctUntilChanged()
     val problem: StateFlow<StoreProblem?> = trouble.asStateFlow()
+
+    /** Null until the first schedule has loaded. */
+    val ringing: RingingNow? get() = current.value?.run { visible.ringingNow }
 
     /**
      * Makes a change and returns the moment it was made. A change that has begun is finished, even if the page that

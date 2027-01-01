@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -207,7 +208,6 @@ private fun HoldToStop(size: Dp, onStop: () -> Unit) {
 @Composable
 private fun Modifier.answer(onAnswer: () -> Unit, onStep: ((Int) -> Unit)? = null): Modifier {
     val current by rememberUpdatedState(onAnswer)
-    var keyAnswer by remember { mutableStateOf<(() -> Unit)?>(null) }
     return risoFocusRing(outline = CircleShape)
         .pointerInput(Unit) {
             detectTapGestures(
@@ -232,15 +232,7 @@ private fun Modifier.answer(onAnswer: () -> Unit, onStep: ((Int) -> Unit)? = nul
                 },
             )
         }
-        .onKeyEvent { event ->
-            val isPress = event.key in pressKeys
-            if (isPress && event.type == KeyEventType.KeyDown && keyAnswer == null) keyAnswer = current
-            if (isPress && event.type == KeyEventType.KeyUp) {
-                keyAnswer?.invoke()
-                keyAnswer = null
-            }
-            isPress
-        }
+        .answerKeys(onAnswer)
         .semantics(mergeDescendants = true) {
             role = Role.Button
             onClick {
@@ -249,6 +241,21 @@ private fun Modifier.answer(onAnswer: () -> Unit, onStep: ((Int) -> Unit)? = nul
             }
         }
         .focusable()
+}
+
+@Composable
+private fun Modifier.answerKeys(onAnswer: () -> Unit): Modifier {
+    var keyAnswer by remember { mutableStateOf<(() -> Unit)?>(null) }
+    return onFocusChanged { if (!it.isFocused) keyAnswer = null }
+        .onKeyEvent { event ->
+            if (event.key !in pressKeys) return@onKeyEvent false
+            if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) keyAnswer = onAnswer
+            if (event.type == KeyEventType.KeyUp) {
+                keyAnswer?.invoke()
+                keyAnswer = null
+            }
+            true
+        }
 }
 
 private val pressKeys = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar)

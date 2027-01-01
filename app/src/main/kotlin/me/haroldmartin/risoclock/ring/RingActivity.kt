@@ -2,6 +2,7 @@ package me.haroldmartin.risoclock.ring
 
 import android.media.AudioManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,6 +17,7 @@ import me.haroldmartin.risoclock.clock
 import me.haroldmartin.risoclock.look.ClockTheme
 import me.haroldmartin.risoclock.look.rememberNow
 import me.haroldmartin.risoclock.look.rememberTimeText
+import me.haroldmartin.risoclock.schedule.ringingAt
 import me.haroldmartin.risoclock.schedule.ringingNow
 import me.haroldmartin.risoclock.schedule.snoozedUntil
 import me.haroldmartin.risoclock.settings.Settings
@@ -98,14 +100,17 @@ internal class RingActivity : ComponentActivity() {
         keyCode in sideKeys || super.onKeyUp(keyCode, event)
 
     private fun pressSideButton(keyCode: Int) {
-        val ringing = clock.engine.ringing
+        val pressedAt = SystemClock.elapsedRealtime()
+        val captured = clock.engine.ringing
         lifecycleScope.launch {
             val settings = clock.settings.settings.catch { emit(Settings()) }.first()
-            val isSnooze = settings.sideButtons == SideButtons.Snooze && ringing.alarms.isNotEmpty()
-            when {
-                settings.sideButtons == SideButtons.Volume -> changeVolume(keyCode)
-                isSnooze -> act(RingAction.Snooze, ringing.targets)
-                else -> act(RingAction.Stop, ringing.targets)
+            val buttons = settings.sideButtons
+            if (buttons == SideButtons.Volume) {
+                changeVolume(keyCode)
+            } else {
+                val ringing = captured ?: clock.engine.schedule.first().ringingAt(pressedAt)
+                val isSnooze = buttons == SideButtons.Snooze && ringing.alarms.isNotEmpty()
+                act(if (isSnooze) RingAction.Snooze else RingAction.Stop, ringing.targets)
             }
         }
     }

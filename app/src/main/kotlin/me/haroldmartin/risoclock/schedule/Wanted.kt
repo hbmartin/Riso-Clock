@@ -48,17 +48,19 @@ private val Ring.ringingSince: Stamp?
         is RingState.Ringing -> state.since
     }
 
-internal val Schedule.ringingNow: RingingNow
-    get() {
-        val active = ringing
-        val ids = active.map(Ring::alarmId)
-        val ended = timers.filter { it.state is TimerState.Ringing }
-        return RingingNow(
-            alarms = alarms.filter { it.id in ids },
-            timers = ended,
-            targets = (active.mapNotNull { it.target } + ended.mapNotNull { it.target }).toSet(),
-        )
-    }
+internal val Schedule.ringingNow: RingingNow get() = ringingAt(Long.MAX_VALUE)
+
+/** During startup, exclude rings that began after the user pressed a side button. */
+internal fun Schedule.ringingAt(elapsed: Long): RingingNow {
+    val active = rings.filter { it.state is RingState.Ringing && it.state.since.elapsed <= elapsed }
+    val ids = active.map(Ring::alarmId)
+    val ended = timers.filter { it.state is TimerState.Ringing && it.state.end.elapsed <= elapsed }
+    return RingingNow(
+        alarms = alarms.filter { it.id in ids },
+        timers = ended,
+        targets = (active.mapNotNull { it.target } + ended.mapNotNull { it.target }).toSet(),
+    )
+}
 
 internal val Schedule.isRinging: Boolean get() = !ringingNow.isQuiet
 

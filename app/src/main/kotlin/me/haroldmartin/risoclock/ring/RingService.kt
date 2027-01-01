@@ -70,8 +70,7 @@ internal class RingService : LifecycleService() {
                 if (current.isForeground) {
                     current.ringing.voice(choices)
                 } else {
-                    if (!current.ringing.isQuiet) {
-                        showStandIn(current.ringing, choices)
+                    if (current == alert.value && showStandIn(current.ringing, choices)) {
                         stopSelf(lastStart.value)
                     }
                     null
@@ -154,11 +153,17 @@ private fun Context.newWakeLock(): PowerManager.WakeLock? =
 
 /**
  * Rings in place of the service with a notification that repeats its own sound until it is answered. It opens the
- * ringing page, from where the service may start.
+ * ringing page, from where the service may start. Returns false if the request has become stale.
  */
-internal fun Context.showStandIn(ringing: RingingNow, settings: Settings) {
+internal fun Context.showStandIn(ringing: RingingNow, settings: Settings): Boolean {
+    // A settings update can reach the service after Stop cleared the notification but before follow sees it.
+    if (ringing.isQuiet || ringing != clock.engine.ringing) return false
     val isSilent = ringing.voice(settings)?.sound == Sound.Silent
-    val channel = if (isSilent) RINGING_CHANNEL else BACKUP_CHANNEL
+    postStandIn(ringing, if (isSilent) RINGING_CHANNEL else BACKUP_CHANNEL)
+    return true
+}
+
+private fun Context.postStandIn(ringing: RingingNow, channel: String) {
     val previous = NotificationManagerCompat.from(this).activeNotifications
         .find { it.tag == null && it.id == STAND_IN }
         ?.notification

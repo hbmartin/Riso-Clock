@@ -1,13 +1,16 @@
 package me.haroldmartin.risoclock.ring
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import me.haroldmartin.risoclock.look.ClockTheme
 import me.haroldmartin.risoclock.sampleState
@@ -114,5 +117,19 @@ class RingScreenTest {
         ui.onNodeWithText(button).performTouchInput { up() }
         ui.waitForIdle()
         assertEquals(listOf(expected to first.targets), answered)
+    }
+
+    @Test
+    fun movingFocusCancelsAnUnfinishedKeyPress() {
+        show(alarm)
+        val stop = ui.onNodeWithText("Stop")
+        stop.performSemanticsAction(SemanticsActions.RequestFocus)
+        stop.performKeyInput { keyDown(Key.Enter) }
+        ui.onNodeWithText("Snooze").performSemanticsAction(SemanticsActions.RequestFocus)
+        stop.performSemanticsAction(SemanticsActions.RequestFocus)
+        stop.performKeyInput { keyUp(Key.Enter) }
+        assertTrue(actions.isEmpty())
+        stop.performKeyInput { pressKey(Key.Enter) }
+        assertEquals(listOf(RingAction.Stop), actions)
     }
 }
